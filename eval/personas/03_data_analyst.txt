@@ -1,0 +1,17 @@
+# SYNTHETIC RESUME FOR EVALUATION — NOT A REAL PERSON
+Elena Gomez — Data Analyst (SQL / Power BI)
+Location: USA (Remote)
+
+Summary:
+3 years of analytics experience turning product and revenue data into executive dashboards and self-serve reports using SQL, PostgreSQL, Power BI, dbt, Excel, and Python (pandas).
+
+Experience:
+- Data Analyst, MetricFlow Retail (2023–2026)
+  - Authored SQL and dbt models in Snowflake and PostgreSQL for retention and funnel KPIs.
+  - Built interactive Power BI dashboards and automated weekly reporting in Python.
+
+Skills:
+SQL, PostgreSQL, Power BI, dbt, Snowflake, Python, pandas, Excel, Tableau, Data Modeling
+
+Education:
+B.S. in Statistics and Data Science

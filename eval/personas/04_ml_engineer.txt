@@ -1,0 +1,17 @@
+# SYNTHETIC RESUME FOR EVALUATION — NOT A REAL PERSON
+Devon Patel — Machine Learning / NLP Engineer
+Location: Worldwide (Remote)
+
+Summary:
+4 years building semantic search, NLP, and LLM evaluation pipelines using Python, PyTorch, Hugging Face Transformers, sentence-transformers, scikit-learn, FastAPI, and pgvector.
+
+Experience:
+- Machine Learning Engineer, SearchCraft AI (2022–2026)
+  - Built hybrid retrieval and ranking pipelines with pgvector, PostgreSQL, and sentence-transformers.
+  - Developed grounded LLM extraction services and automated offline NDCG/MRR evaluation.
+
+Skills:
+Python, PyTorch, scikit-learn, Hugging Face, sentence-transformers, NLP, RAG, LLM, FastAPI, PostgreSQL, pgvector, Docker
+
+Education:
+M.S. in Computer Science (Machine Learning)

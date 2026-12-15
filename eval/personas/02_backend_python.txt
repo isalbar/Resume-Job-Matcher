@@ -1,0 +1,17 @@
+# SYNTHETIC RESUME FOR EVALUATION — NOT A REAL PERSON
+Arjun Mehta — Backend Python / PostgreSQL Engineer
+Location: Worldwide (Remote)
+
+Summary:
+4 years of backend engineering experience designing REST APIs, microservices, and database schemas using Python, FastAPI, Django, PostgreSQL, Redis, and Docker.
+
+Experience:
+- Backend Software Engineer, CloudLedger (2023–2026)
+  - Built high-throughput FastAPI services backed by PostgreSQL and Redis.
+  - Wrote pytest integration suites and automated CI/CD workflows with GitHub Actions.
+
+Skills:
+Python, FastAPI, Django, PostgreSQL, SQL, Redis, Docker, Git, pytest, REST API, GitHub Actions
+
+Education:
+B.E. in Information Technology

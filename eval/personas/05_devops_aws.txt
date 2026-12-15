@@ -1,0 +1,17 @@
+# SYNTHETIC RESUME FOR EVALUATION — NOT A REAL PERSON
+Samira Haddad — Senior DevOps / AWS Platform Engineer
+Location: Europe (Remote)
+
+Summary:
+6 years automating cloud infrastructure, CI/CD, and observability on AWS using Terraform, Kubernetes, Docker, Helm, GitHub Actions, Prometheus, Grafana, and Linux.
+
+Experience:
+- Senior DevOps Engineer, ScaleCloud EU (2022–2026)
+  - Operated multi-AZ AWS EKS Kubernetes clusters provisioned with Terraform and Helm.
+  - Built zero-downtime GitHub Actions pipelines and Prometheus/Grafana alerting.
+
+Skills:
+AWS, Kubernetes, Docker, Terraform, Helm, Linux, GitHub Actions, CI/CD, Prometheus, Grafana, Python, Bash
+
+Education:
+B.S. in Computer Engineering

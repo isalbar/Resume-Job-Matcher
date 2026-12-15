@@ -1,0 +1,17 @@
+# SYNTHETIC RESUME FOR EVALUATION — NOT A REAL PERSON
+Maya Lin — Junior React Frontend Developer
+Location: India (Remote)
+
+Summary:
+1.5 years of experience building responsive web applications with React, TypeScript, JavaScript, HTML5, CSS3, and Tailwind CSS. Familiar with Git, REST APIs, and Jest component testing.
+
+Experience:
+- Frontend Developer Intern & Junior Developer, BrightWeb Studio (2025–2026)
+  - Built reusable React and TypeScript UI components and student dashboards.
+  - Integrated REST API endpoints and improved mobile responsiveness.
+
+Skills:
+React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Vite, Git, Jest, REST API
+
+Education:
+B.Tech in Computer Science
