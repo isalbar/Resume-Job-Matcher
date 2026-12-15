@@ -1,0 +1,605 @@
+{
+  "note": "Synthetic postings for offline development and tests.",
+  "jobs": [
+    {
+      "source_id": "seed-001",
+      "title": "Backend Engineer Intern",
+      "company": "Northstar Labs",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Join our backend platform team as an intern. You will build REST APIs in Python and FastAPI, write SQL queries against PostgreSQL, and write unit tests with pytest. Familiarity with Git and Docker is a plus.",
+      "url": "https://example.invalid/jobs/seed-001",
+      "posted_at": "2026-12-13T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-002",
+      "title": "Junior Python Backend Developer",
+      "company": "CloudForge Systems",
+      "location": "USA",
+      "is_remote": true,
+      "description": "We are hiring a Junior Backend Developer to build microservices with Python, FastAPI, and PostgreSQL. You will collaborate with senior engineers on API design, Redis caching, and CI/CD pipelines using GitHub Actions.",
+      "url": "https://example.invalid/jobs/seed-002",
+      "posted_at": "2026-12-11T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-003",
+      "title": "Backend Software Engineer",
+      "company": "LedgerFlow",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Build high-throughput financial APIs using Python, Django, PostgreSQL, and Celery. Experience with Docker, RESTful services, automated testing, and observability tools is expected.",
+      "url": "https://example.invalid/jobs/seed-003",
+      "posted_at": "2026-12-09T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-004",
+      "title": "Senior Backend Engineer (Go / Postgres)",
+      "company": "StreamGrid",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Architect distributed event-driven services in Go and PostgreSQL. You will own Kafka consumers, gRPC endpoints, Kubernetes deployments, and performance tuning for sub-50ms p99 latencies.",
+      "url": "https://example.invalid/jobs/seed-004",
+      "posted_at": "2026-12-07T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-005",
+      "title": "Lead Backend Architect",
+      "company": "FinPulse",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Lead a team of 8 backend engineers building core payment rails in Python, FastAPI, PostgreSQL, and AWS. Own system architecture, security reviews, mentoring, and database scaling.",
+      "url": "https://example.invalid/jobs/seed-005",
+      "posted_at": "2026-12-05T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-006",
+      "title": "Junior Java / Spring Boot Developer",
+      "company": "EnterpriseCore",
+      "location": "India",
+      "is_remote": true,
+      "description": "Develop backend services with Java, Spring Boot, and MySQL. You will write integration tests with JUnit, maintain REST endpoints, and work with Docker containers.",
+      "url": "https://example.invalid/jobs/seed-006",
+      "posted_at": "2026-12-03T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-007",
+      "title": "Node.js Backend Engineer",
+      "company": "CartWave",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Build e-commerce APIs using Node.js, TypeScript, Express, and PostgreSQL. Experience with Redis, GraphQL, and AWS Lambda is strongly preferred.",
+      "url": "https://example.invalid/jobs/seed-007",
+      "posted_at": "2026-12-01T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-008",
+      "title": "Senior Python API Engineer",
+      "company": "VectorScale",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Design and scale our search and ingestion APIs in Python, FastAPI, psycopg, and pgvector. Optimize SQL queries, connection pooling, and asynchronous workers.",
+      "url": "https://example.invalid/jobs/seed-008",
+      "posted_at": "2026-11-29T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-009",
+      "title": "Mid-Level Ruby on Rails Engineer",
+      "company": "HarborWorks",
+      "location": "Canada",
+      "is_remote": true,
+      "description": "Maintain and extend our SaaS billing and scheduling platform in Ruby on Rails, PostgreSQL, and Sidekiq. Strong SQL and automated testing habits required.",
+      "url": "https://example.invalid/jobs/seed-009",
+      "posted_at": "2026-11-27T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-010",
+      "title": "Staff Backend Engineer",
+      "company": "OmniData",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Drive technical direction across multiple backend squads using Python, Go, PostgreSQL, and Kafka. Define reliability SLOs, mentor senior engineers, and lead RFCs.",
+      "url": "https://example.invalid/jobs/seed-010",
+      "posted_at": "2026-11-25T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-011",
+      "title": "Frontend Engineer Intern",
+      "company": "PixelCraft",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Learn modern web development building accessible UI components with React, TypeScript, HTML, and CSS. You will pair with designers and write component tests.",
+      "url": "https://example.invalid/jobs/seed-011",
+      "posted_at": "2026-11-23T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-012",
+      "title": "Junior React Developer",
+      "company": "BrightPath Edu",
+      "location": "India",
+      "is_remote": true,
+      "description": "Build interactive student dashboards with React, TypeScript, Tailwind CSS, and REST APIs. Knowledge of Git, responsive design, and state management is required.",
+      "url": "https://example.invalid/jobs/seed-012",
+      "posted_at": "2026-11-21T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-013",
+      "title": "Frontend Engineer (React / Next.js)",
+      "company": "ShopSphere",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Develop fast, SEO-friendly storefronts with Next.js, React, TypeScript, and GraphQL. Optimize Core Web Vitals, accessibility, and end-to-end tests with Playwright.",
+      "url": "https://example.invalid/jobs/seed-013",
+      "posted_at": "2026-11-19T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-014",
+      "title": "Senior Frontend Engineer",
+      "company": "CanvasFlow",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Own our browser-based design editor built with React, TypeScript, WebGL, and WebSockets. Mentor junior engineers and establish frontend performance budgets.",
+      "url": "https://example.invalid/jobs/seed-014",
+      "posted_at": "2026-11-17T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-015",
+      "title": "Lead UI Engineer",
+      "company": "MetricView",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Lead frontend architecture across our analytics suite using React, TypeScript, Vite, and D3.js. Define design system standards and accessibility guidelines.",
+      "url": "https://example.invalid/jobs/seed-015",
+      "posted_at": "2026-11-15T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-016",
+      "title": "Vue.js Frontend Developer",
+      "company": "GreenLeaf Health",
+      "location": "Canada",
+      "is_remote": true,
+      "description": "Build patient portal workflows in Vue.js, TypeScript, and Pinia. Collaborate closely with backend Python engineers and QA.",
+      "url": "https://example.invalid/jobs/seed-016",
+      "posted_at": "2026-11-13T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-017",
+      "title": "Junior Web Developer",
+      "company": "CivicTech Studio",
+      "location": "USA",
+      "is_remote": false,
+      "description": "Create clean, accessible public-sector web applications using JavaScript, HTML5, CSS3, and React. Familiarity with WCAG accessibility standards is a plus.",
+      "url": "https://example.invalid/jobs/seed-017",
+      "posted_at": "2026-11-11T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-018",
+      "title": "Senior TypeScript UI Engineer",
+      "company": "DocuSync",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Architect real-time collaborative editing interfaces in TypeScript, React, and CRDTs. Strong browser debugging and state synchronization skills needed.",
+      "url": "https://example.invalid/jobs/seed-018",
+      "posted_at": "2026-11-09T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-019",
+      "title": "Frontend Performance Engineer",
+      "company": "MediaPulse",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Profile and optimize React and Next.js applications, reducing bundle sizes, improving hydration speed, and automating Lighthouse checks in CI.",
+      "url": "https://example.invalid/jobs/seed-019",
+      "posted_at": "2026-11-07T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-020",
+      "title": "Data Analyst Intern",
+      "company": "RetailPulse",
+      "location": "India",
+      "is_remote": true,
+      "description": "Support merchandising teams by writing SQL queries, cleaning datasets in Python and pandas, and building weekly dashboards in Power BI.",
+      "url": "https://example.invalid/jobs/seed-020",
+      "posted_at": "2026-11-05T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-021",
+      "title": "Junior Data Analyst",
+      "company": "MetroTransit Tech",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Analyze ridership and operations metrics using SQL, PostgreSQL, Excel, and Power BI. Present clear weekly insights to product and operations stakeholders.",
+      "url": "https://example.invalid/jobs/seed-021",
+      "posted_at": "2026-11-03T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-022",
+      "title": "Data Analyst (SQL / Power BI)",
+      "company": "ClearMetrics",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Own revenue and retention reporting using SQL, dbt, Snowflake, and Power BI. Partner with finance and growth teams to define KPIs and self-serve dashboards.",
+      "url": "https://example.invalid/jobs/seed-022",
+      "posted_at": "2026-11-01T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-023",
+      "title": "Analytics Engineer",
+      "company": "GrowthStack",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Transform raw product events into clean warehouse models using dbt, SQL, BigQuery, and Python. Enforce data quality tests and documentation.",
+      "url": "https://example.invalid/jobs/seed-023",
+      "posted_at": "2026-10-30T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-024",
+      "title": "Senior Data Engineer",
+      "company": "StreamVault",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Build reliable batch and streaming pipelines with Python, Apache Spark, Airflow, and Snowflake on AWS. Optimize warehouse costs and data SLAs.",
+      "url": "https://example.invalid/jobs/seed-024",
+      "posted_at": "2026-10-28T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-025",
+      "title": "Lead Data Platform Engineer",
+      "company": "QuantGrid",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Lead data engineering architecture across ingestion, transformation, and governance using Kafka, Spark, dbt, and Terraform.",
+      "url": "https://example.invalid/jobs/seed-025",
+      "posted_at": "2026-10-26T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-026",
+      "title": "Business Intelligence Developer",
+      "company": "HealthBridge",
+      "location": "Canada",
+      "is_remote": true,
+      "description": "Design executive dashboards in Tableau and Power BI backed by PostgreSQL and SQL Server. Strong data modeling and SQL tuning skills required.",
+      "url": "https://example.invalid/jobs/seed-026",
+      "posted_at": "2026-10-24T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-027",
+      "title": "Senior Analytics Engineer",
+      "company": "FinSight",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Scale our dbt + Snowflake analytics layer, mentor analysts, and integrate Python-based anomaly detection into daily pipeline runs.",
+      "url": "https://example.invalid/jobs/seed-027",
+      "posted_at": "2026-10-22T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-028",
+      "title": "Machine Learning Intern",
+      "company": "Visionary AI",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Assist researchers with dataset curation, PyTorch model training, and evaluation scripts in Python, scikit-learn, and Jupyter.",
+      "url": "https://example.invalid/jobs/seed-028",
+      "posted_at": "2026-12-14T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-029",
+      "title": "Junior ML Engineer",
+      "company": "SignalSense",
+      "location": "India",
+      "is_remote": true,
+      "description": "Deploy and monitor tabular and NLP models using Python, scikit-learn, PyTorch, FastAPI, and Docker. Familiarity with embeddings and vector search is a plus.",
+      "url": "https://example.invalid/jobs/seed-029",
+      "posted_at": "2026-12-12T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-030",
+      "title": "Machine Learning Engineer",
+      "company": "RankWorks",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Build semantic search and hybrid ranking pipelines using Python, sentence-transformers, pgvector, PostgreSQL, and PyTorch. Run offline NDCG/MRR evaluations.",
+      "url": "https://example.invalid/jobs/seed-030",
+      "posted_at": "2026-12-10T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-031",
+      "title": "NLP / LLM Engineer",
+      "company": "PromptCraft",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Develop structured-output LLM workflows, retrieval-augmented generation (RAG), and grounding verification using Python, FastAPI, Gemini API, and pgvector.",
+      "url": "https://example.invalid/jobs/seed-031",
+      "posted_at": "2026-12-08T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-032",
+      "title": "Senior Applied AI Engineer",
+      "company": "CortexLabs",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Design production RAG systems, evaluation harnesses, and latency-optimized inference services in Python, PyTorch, and Kubernetes.",
+      "url": "https://example.invalid/jobs/seed-032",
+      "posted_at": "2026-12-06T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-033",
+      "title": "Lead Machine Learning Architect",
+      "company": "DeepSearch Co",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Set technical vision for search, recommendations, and LLM agents. Hands-on experience with PyTorch, transformers, vector databases, and MLOps.",
+      "url": "https://example.invalid/jobs/seed-033",
+      "posted_at": "2026-12-04T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-034",
+      "title": "Computer Vision Engineer",
+      "company": "AutoInspect",
+      "location": "Canada",
+      "is_remote": true,
+      "description": "Train and quantize object detection models using PyTorch, OpenCV, and ONNX Runtime for edge deployment.",
+      "url": "https://example.invalid/jobs/seed-034",
+      "posted_at": "2026-12-02T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-035",
+      "title": "Senior Data Scientist",
+      "company": "PriceOptima",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Build causal inference and demand forecasting models in Python, pandas, scikit-learn, and SQL. Communicate experiment results to leadership.",
+      "url": "https://example.invalid/jobs/seed-035",
+      "posted_at": "2026-11-30T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-036",
+      "title": "AI Evaluation Engineer",
+      "company": "TrustEval",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Design benchmark datasets, hallucination detectors, and automated regression suites for LLM applications in Python and pytest.",
+      "url": "https://example.invalid/jobs/seed-036",
+      "posted_at": "2026-11-28T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-037",
+      "title": "DevOps Engineer Intern",
+      "company": "CloudNest",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Learn cloud infrastructure automation with Linux, Docker, GitHub Actions, and Terraform. Help maintain staging environments and monitoring alerts.",
+      "url": "https://example.invalid/jobs/seed-037",
+      "posted_at": "2026-11-26T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-038",
+      "title": "Junior DevOps / Cloud Engineer",
+      "company": "DeployFast",
+      "location": "India",
+      "is_remote": true,
+      "description": "Manage AWS infrastructure, Docker containers, and CI/CD workflows using GitHub Actions and Terraform. Basic Python or Bash scripting required.",
+      "url": "https://example.invalid/jobs/seed-038",
+      "posted_at": "2026-11-24T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-039",
+      "title": "DevOps Engineer (AWS / Kubernetes)",
+      "company": "ScaleMesh",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Operate production EKS Kubernetes clusters on AWS using Terraform, Helm, Prometheus, and Grafana. Automate zero-downtime deployments.",
+      "url": "https://example.invalid/jobs/seed-039",
+      "posted_at": "2026-11-22T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-040",
+      "title": "Site Reliability Engineer",
+      "company": "UptimeFirst",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Improve service reliability, incident response, and observability across Python and Go microservices on GCP using Kubernetes and OpenTelemetry.",
+      "url": "https://example.invalid/jobs/seed-040",
+      "posted_at": "2026-11-20T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-041",
+      "title": "Senior Cloud Infrastructure Engineer",
+      "company": "VaultOps",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Design multi-region AWS architectures with Terraform, Kubernetes, IAM hardening, and automated disaster recovery.",
+      "url": "https://example.invalid/jobs/seed-041",
+      "posted_at": "2026-11-18T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-042",
+      "title": "Lead Platform Engineer",
+      "company": "CoreInfra",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Lead our internal developer platform team building golden CI/CD pipelines, Kubernetes operators, and self-service Terraform modules.",
+      "url": "https://example.invalid/jobs/seed-042",
+      "posted_at": "2026-11-16T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-043",
+      "title": "Security & DevSecOps Engineer",
+      "company": "ShieldNet",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Automate container scanning, secret detection, and IAM least-privilege policies across GitHub Actions, AWS, and Kubernetes.",
+      "url": "https://example.invalid/jobs/seed-043",
+      "posted_at": "2026-11-14T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-044",
+      "title": "Cloud Database Reliability Engineer",
+      "company": "PgScale",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Manage high-availability PostgreSQL and pgvector clusters on AWS RDS and Kubernetes, automating backups, failover drills, and query tuning.",
+      "url": "https://example.invalid/jobs/seed-044",
+      "posted_at": "2026-11-12T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-045",
+      "title": "Junior iOS Developer",
+      "company": "PocketFit",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Build Swift and SwiftUI features for our fitness tracking app. Integrate REST APIs and write XCTest unit tests.",
+      "url": "https://example.invalid/jobs/seed-045",
+      "posted_at": "2026-11-10T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-046",
+      "title": "Android Engineer (Kotlin)",
+      "company": "PayLite",
+      "location": "India",
+      "is_remote": true,
+      "description": "Develop reliable mobile banking experiences using Kotlin, Jetpack Compose, Coroutines, and GraphQL.",
+      "url": "https://example.invalid/jobs/seed-046",
+      "posted_at": "2026-11-08T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-047",
+      "title": "React Native Mobile Engineer",
+      "company": "TripBuddy",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Ship cross-platform iOS and Android features in React Native and TypeScript. Experience with offline storage and push notifications required.",
+      "url": "https://example.invalid/jobs/seed-047",
+      "posted_at": "2026-11-06T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-048",
+      "title": "Senior Flutter Developer",
+      "company": "CareConnect",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Architect cross-platform healthcare apps using Flutter and Dart with clean state management and automated integration tests.",
+      "url": "https://example.invalid/jobs/seed-048",
+      "posted_at": "2026-11-04T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-049",
+      "title": "Lead Mobile Engineer",
+      "company": "StreamPlay",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Lead iOS and Android teams, define mobile architecture standards, and optimize video playback and app startup performance.",
+      "url": "https://example.invalid/jobs/seed-049",
+      "posted_at": "2026-11-02T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-050",
+      "title": "Mobile QA & Automation Engineer",
+      "company": "TapStudio",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Build automated UI test suites for iOS and Android using Appium, Detox, and GitHub Actions.",
+      "url": "https://example.invalid/jobs/seed-050",
+      "posted_at": "2026-10-31T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-051",
+      "title": "QA Engineer Intern",
+      "company": "TestFlow",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Write manual test plans, reproduce bug reports, and learn automated browser testing with Playwright and Python.",
+      "url": "https://example.invalid/jobs/seed-051",
+      "posted_at": "2026-10-29T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-052",
+      "title": "Junior QA Automation Engineer",
+      "company": "VerifyLabs",
+      "location": "India",
+      "is_remote": true,
+      "description": "Develop end-to-end web test suites using Playwright, TypeScript, and pytest. Integrate test runs into GitHub Actions.",
+      "url": "https://example.invalid/jobs/seed-052",
+      "posted_at": "2026-10-27T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-053",
+      "title": "Senior QA / SDET",
+      "company": "FinGuard",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Build API and UI test frameworks in Python, pytest, and Playwright. Mentor engineers on testability and contract testing.",
+      "url": "https://example.invalid/jobs/seed-053",
+      "posted_at": "2026-10-25T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-054",
+      "title": "Performance Test Engineer",
+      "company": "LoadPeak",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Design load and stress tests using k6 and Locust against FastAPI and PostgreSQL services to uncover bottlenecks before release.",
+      "url": "https://example.invalid/jobs/seed-054",
+      "posted_at": "2026-10-23T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-055",
+      "title": "Lead Quality Engineer",
+      "company": "ShipSafe",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Own quality strategy, release gates, and automated regression infrastructure across web, mobile, and backend services.",
+      "url": "https://example.invalid/jobs/seed-055",
+      "posted_at": "2026-12-15T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-056",
+      "title": "Associate Product Manager",
+      "company": "LaunchPad",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Partner with engineering and design to scope features, analyze SQL/Power BI funnels, and write clear product specs.",
+      "url": "https://example.invalid/jobs/seed-056",
+      "posted_at": "2026-12-13T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-057",
+      "title": "Product Manager (Developer Tools)",
+      "company": "DevKit IO",
+      "location": "Worldwide",
+      "is_remote": true,
+      "description": "Drive roadmap for our API and CLI developer platform. Conduct user interviews, prioritize backlog, and define success metrics.",
+      "url": "https://example.invalid/jobs/seed-057",
+      "posted_at": "2026-12-11T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-058",
+      "title": "Senior Technical Product Manager (AI)",
+      "company": "SearchMind",
+      "location": "USA",
+      "is_remote": true,
+      "description": "Own our semantic search and LLM explanation product surface. Work closely with ML engineers on evaluation metrics and user feedback loops.",
+      "url": "https://example.invalid/jobs/seed-058",
+      "posted_at": "2026-12-09T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-059",
+      "title": "Principal Product Manager",
+      "company": "FlowEnterprise",
+      "location": "Europe",
+      "is_remote": true,
+      "description": "Lead multi-quarter product strategy for enterprise workflow automation, pricing, and customer adoption.",
+      "url": "https://example.invalid/jobs/seed-059",
+      "posted_at": "2026-12-07T12:00:00+00:00"
+    },
+    {
+      "source_id": "seed-060",
+      "title": "Product Operations Analyst",
+      "company": "ScaleOps",
+      "location": "Canada",
+      "is_remote": true,
+      "description": "Streamline product launch processes, maintain analytics dashboards in SQL and Tableau, and synthesize customer feedback.",
+      "url": "https://example.invalid/jobs/seed-060",
+      "posted_at": "2026-12-05T12:00:00+00:00"
+    }
+  ]
+}

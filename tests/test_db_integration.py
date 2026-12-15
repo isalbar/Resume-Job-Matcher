@@ -1,0 +1,60 @@
+"""Database integration tests (require running PostgreSQL + pgvector)."""
+
+import pytest
+
+from app.config import get_settings
+from app.ingest.clean import content_hash
+from app.models import Job
+
+pytestmark = pytest.mark.db
+
+
+def _make_job(source_id: str, title: str, description: str) -> Job:
+    return Job(
+        source="test_phase1",
+        source_id=source_id,
+        title=title,
+        company="TestCorp",
+        location="Worldwide",
+        is_remote=True,
+        description=description,
+        content_hash=content_hash(title, "TestCorp", description),
+    )
+
+
+def test_upsert_idempotency_and_deactivate_missing() -> None:
+    """Verify upsert_jobs is idempotent on unchanged hashes and deactivate_missing works."""
+    import psycopg
+
+    from app.repository import deactivate_missing, upsert_jobs
+
+    settings = get_settings()
+    with psycopg.connect(settings.database_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM jobs WHERE source = 'test_phase1';")
+        conn.commit()
+
+        try:
+            j1 = _make_job("1", "Backend Engineer", "Python and FastAPI")
+            j2 = _make_job("2", "Frontend Engineer", "React and TypeScript")
+
+            assert upsert_jobs(conn, [j1, j2]) == (2, 0, 0)
+            assert upsert_jobs(conn, [j1, j2]) == (0, 0, 2)
+
+            j1_updated = _make_job("1", "Backend Engineer", "Python, FastAPI, and PostgreSQL")
+            assert upsert_jobs(conn, [j1_updated, j2]) == (0, 1, 1)
+
+            deactivated = deactivate_missing(conn, "test_phase1", ["1"])
+            assert deactivated == 1
+
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT source_id, is_active FROM jobs "
+                    "WHERE source = 'test_phase1' ORDER BY source_id;"
+                )
+                rows = cur.fetchall()
+            assert rows == [("1", True), ("2", False)]
+        finally:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM jobs WHERE source = 'test_phase1';")
+            conn.commit()
