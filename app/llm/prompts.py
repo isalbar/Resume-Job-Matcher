@@ -31,3 +31,32 @@ Candidate jobs (rank from best fit to worst fit):
 
 Return JSON with a single key "job_ids" containing all job IDs ordered from best fit to worst fit.
 """
+
+EXPLAIN_MATCH_VERSION = "v1"
+
+EXPLAIN_MATCH_V1 = """You are explaining why a job posting matches a candidate's resume.
+
+Strict rules:
+- Every reason MUST include an exact short quote (<= 20 words) copied verbatim from either the job
+  text or the resume text as "evidence", with "source" set to "job" or "resume".
+- Do NOT invent requirements, skills, or facts not present in the texts.
+- Include "missing_skills" ONLY from requirements explicitly stated in the job text that are
+  absent from the resume.
+- Return valid JSON matching the Explanation schema (fit_score 0-100, up to 4 reasons,
+  missing_skills, up to 3 concerns).
+
+Candidate profile:
+- Headline: {headline}
+- Seniority: {seniority}
+- Skills: {skills}
+
+Resume text:
+\"\"\"
+{resume_text}
+\"\"\"
+
+Job posting ({title} at {company}):
+\"\"\"
+{job_text}
+\"\"\"
+"""

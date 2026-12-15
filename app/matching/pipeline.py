@@ -10,6 +10,7 @@ from app.config import Settings, get_settings
 from app.db import close_pool, get_conn
 from app.llm.base import LLMProvider
 from app.llm.gemini import GeminiProvider
+from app.matching.explain import explain_matches
 from app.matching.rank import FeedbackSignals, RankingWeights, llm_rerank, rank_candidates
 from app.matching.retrieve import retrieve_candidates
 from app.models import Match
@@ -26,17 +27,18 @@ def match(
     resume_id: int,
     settings: Settings | None = None,
     use_llm_rerank: bool = False,
+    explain: bool = False,
     provider: LLMProvider | None = None,
     weights: RankingWeights | None = None,
 ) -> list[Match]:
-    """Run retrieval and hybrid ranking for `resume_id`, returning up to 20 matches."""
+    """Run retrieval, hybrid ranking, and optional re-rank/explanations for `resume_id`."""
     cfg = settings or get_settings()
     active_weights = weights or RankingWeights.from_settings(cfg)
 
     data = get_resume_data(conn, resume_id)
     if data is None:
         raise ValueError(f"Resume {resume_id} not found.")
-    _, _, profile, embedding, prefs = data
+    raw_text, resume_hash, profile, embedding, prefs = data
 
     query_vec = (
         embedding
@@ -62,7 +64,18 @@ def match(
         if active_provider is not None:
             ranked = llm_rerank(profile, ranked, active_provider)
 
-    return ranked[:20]
+    top_matches = ranked[:20]
+    if explain:
+        top_matches = explain_matches(
+            conn,
+            top_matches,
+            profile=profile,
+            resume_text=raw_text,
+            resume_hash=resume_hash,
+            provider=provider,
+            settings=cfg,
+        )
+    return top_matches
 
 
 def _format_table(matches: list[Match]) -> str:

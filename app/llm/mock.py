@@ -45,4 +45,11 @@ class MockProvider:
             }
         if schema.__name__ == "RerankResult":
             return {"job_ids": []}
+        if schema.__name__ == "Explanation":
+            return {
+                "fit_score": 75,
+                "reasons": [],
+                "missing_skills": [],
+                "concerns": [],
+            }
         return {}

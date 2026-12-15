@@ -6,7 +6,7 @@ import json
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
-from app.models import Job, Preferences, ResumeProfile, Seniority
+from app.models import Explanation, Job, Preferences, ResumeProfile, Seniority
 from app.resume.profile import resume_content_hash
 
 if TYPE_CHECKING:
@@ -371,4 +371,48 @@ def get_feedback_skill_sets(
         elif signal == "down":
             down_sets.append(skill_set)
     return tuple(up_sets), tuple(down_sets)
+
+
+def get_cached_explanations(
+    conn: psycopg.Connection,
+    resume_hash: str,
+    job_ids: Sequence[int],
+    prompt_version: str,
+) -> dict[int, Explanation]:
+    """Load cached Explanation objects keyed by job_id."""
+    if not job_ids:
+        return {}
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT job_id, explanation
+            FROM explanations
+            WHERE resume_hash = %s AND prompt_version = %s AND job_id = ANY(%s);
+            """,
+            (resume_hash, prompt_version, list(job_ids)),
+        )
+        rows = cur.fetchall()
+    return {int(row[0]): Explanation.model_validate(row[1]) for row in rows}
+
+
+def save_cached_explanation(
+    conn: psycopg.Connection,
+    resume_hash: str,
+    job_id: int,
+    prompt_version: str,
+    explanation: Explanation,
+) -> None:
+    """Persist an Explanation in the explanations cache table."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO explanations (resume_hash, job_id, prompt_version, explanation)
+            VALUES (%s, %s, %s, %s::jsonb)
+            ON CONFLICT (resume_hash, job_id, prompt_version) DO UPDATE SET
+                explanation = EXCLUDED.explanation,
+                created_at = now();
+            """,
+            (resume_hash, job_id, prompt_version, json.dumps(explanation.model_dump())),
+        )
+    conn.commit()
 
