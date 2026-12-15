@@ -1,12 +1,16 @@
 """Database repository functions for jobs and matching."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
-import psycopg
-
-from app.models import Job, ResumeProfile
+from app.models import Job, Preferences, ResumeProfile, Seniority
 from app.resume.profile import resume_content_hash
+
+if TYPE_CHECKING:
+    import psycopg
 
 _UPSERT_JOB_SQL = """
 INSERT INTO jobs (
@@ -169,4 +173,131 @@ def save_resume(
         )
     conn.commit()
     return resume_id
+
+
+_SENIORITY_ORDER: list[Seniority] = ["intern", "junior", "mid", "senior", "lead"]
+
+
+def _format_vector(embedding: Sequence[float]) -> str:
+    """Format a float sequence as a pgvector literal."""
+    return "[" + ",".join(f"{float(x):.8f}" for x in embedding) + "]"
+
+
+def _allowed_seniorities(
+    min_level: Seniority | None,
+    max_level: Seniority | None,
+) -> list[str] | None:
+    """Return allowed seniority strings for a [min, max] range, or None if unconstrained."""
+    low = _SENIORITY_ORDER.index(min_level) if min_level in _SENIORITY_ORDER else 0
+    high = (
+        _SENIORITY_ORDER.index(max_level)
+        if max_level in _SENIORITY_ORDER
+        else len(_SENIORITY_ORDER) - 1
+    )
+    if low == 0 and high == len(_SENIORITY_ORDER) - 1:
+        return None
+    if low > high:
+        return []
+    return list(_SENIORITY_ORDER[low : high + 1])
+
+
+def build_search_query(
+    embedding: Sequence[float],
+    filters: Preferences | None,
+    k: int,
+    resume_id: int | None = None,
+) -> tuple[str, list[Any]]:
+    """Build a single SQL query combining hard filters and pgvector cosine distance."""
+    vec_literal = _format_vector(embedding)
+    where_clauses = ["is_active = TRUE", "embedding IS NOT NULL"]
+    where_params: list[Any] = []
+
+    if filters is not None:
+        if filters.remote_only:
+            where_clauses.append("is_remote = TRUE")
+
+        locs = [loc.strip() for loc in filters.locations if loc.strip()]
+        if locs:
+            patterns = list(
+                dict.fromkeys([f"%{loc}%" for loc in locs] + ["%worldwide%", "%anywhere%"])
+            )
+            where_clauses.append("location ILIKE ANY(%s)")
+            where_params.append(patterns)
+
+        for kw in filters.never_keywords:
+            cleaned = kw.strip()
+            if cleaned:
+                where_clauses.append("NOT (title ILIKE %s OR description ILIKE %s)")
+                like = f"%{cleaned}%"
+                where_params.extend([like, like])
+
+        companies = [c.strip().lower() for c in filters.never_companies if c.strip()]
+        if companies:
+            where_clauses.append("NOT (LOWER(company) = ANY(%s))")
+            where_params.append(companies)
+
+        allowed = _allowed_seniorities(filters.min_seniority, filters.max_seniority)
+        if allowed is not None:
+            where_clauses.append("seniority = ANY(%s)")
+            where_params.append(allowed)
+
+    effective_resume_id = resume_id if resume_id is not None else (
+        filters.resume_id if filters is not None else None
+    )
+    if effective_resume_id is not None:
+        where_clauses.append(
+            "NOT EXISTS ("
+            "SELECT 1 FROM feedback f "
+            "WHERE f.resume_id = %s AND f.job_id = jobs.id AND f.signal = 'never_job'"
+            ")"
+        )
+        where_params.append(effective_resume_id)
+
+    where_sql = " AND ".join(where_clauses)
+    sql = f"""
+    SELECT
+        id, source, source_id, title, company, location, is_remote,
+        seniority, skills, description, url, posted_at, content_hash,
+        1 - (embedding <=> %s::vector) AS similarity
+    FROM jobs
+    WHERE {where_sql}
+    ORDER BY embedding <=> %s::vector
+    LIMIT %s;
+    """
+    params: list[Any] = [vec_literal, *where_params, vec_literal, k]
+    return sql, params
+
+
+def search_jobs(
+    conn: psycopg.Connection,
+    embedding: Sequence[float],
+    filters: Preferences | None = None,
+    k: int = 200,
+    resume_id: int | None = None,
+) -> list[tuple[Job, float]]:
+    """Retrieve up to `k` active jobs matching hard filters, ordered by cosine similarity."""
+    sql, params = build_search_query(embedding, filters, k, resume_id=resume_id)
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+        rows = cur.fetchall()
+
+    results: list[tuple[Job, float]] = []
+    for row in rows:
+        job = Job(
+            id=int(row[0]),
+            source=str(row[1]),
+            source_id=str(row[2]),
+            title=str(row[3]),
+            company=str(row[4]),
+            location=row[5],
+            is_remote=bool(row[6]),
+            seniority=row[7],
+            skills=list(row[8] or []),
+            description=str(row[9]),
+            url=row[10],
+            posted_at=row[11],
+            content_hash=str(row[12]),
+        )
+        results.append((job, float(row[13])))
+    return results
 

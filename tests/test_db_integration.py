@@ -4,7 +4,7 @@ import pytest
 
 from app.config import get_settings
 from app.ingest.clean import content_hash
-from app.models import Job
+from app.models import Job, Preferences
 
 pytestmark = pytest.mark.db
 
@@ -57,4 +57,61 @@ def test_upsert_idempotency_and_deactivate_missing() -> None:
         finally:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM jobs WHERE source = 'test_phase1';")
+            conn.commit()
+
+
+def test_search_jobs_never_keywords_removes_sales() -> None:
+    """Verify never_keywords=['sales'] excludes all sales jobs in SQL."""
+    import psycopg
+
+    from app.repository import search_jobs, update_job_embeddings, upsert_jobs
+
+    settings = get_settings()
+    with psycopg.connect(settings.database_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM jobs WHERE source = 'test_phase4';")
+        conn.commit()
+
+        try:
+            sales_job = Job(
+                source="test_phase4",
+                source_id="sales-1",
+                title="Enterprise Sales Executive",
+                company="SellCo",
+                location="Worldwide",
+                is_remote=True,
+                description="Drive B2B sales pipeline.",
+                content_hash=content_hash(
+                    "Enterprise Sales Executive", "SellCo", "Drive B2B sales"
+                ),
+            )
+            eng_job = Job(
+                source="test_phase4",
+                source_id="eng-1",
+                title="Python Backend Engineer",
+                company="BuildCo",
+                location="Worldwide",
+                is_remote=True,
+                description="Build FastAPI microservices.",
+                content_hash=content_hash("Python Backend Engineer", "BuildCo", "Build FastAPI"),
+            )
+            upsert_jobs(conn, [sales_job, eng_job])
+            with conn.cursor() as cur:
+                cur.execute("SELECT id FROM jobs WHERE source = 'test_phase4' ORDER BY source_id;")
+                ids = [int(r[0]) for r in cur.fetchall()]
+            vec = [0.05] * 384
+            update_job_embeddings(conn, [(job_id, vec) for job_id in ids])
+
+            results = search_jobs(
+                conn,
+                vec,
+                filters=Preferences(never_keywords=["sales"]),
+                k=50,
+            )
+            titles = [j.title for j, _ in results if j.source == "test_phase4"]
+            assert "Enterprise Sales Executive" not in titles
+            assert "Python Backend Engineer" in titles
+        finally:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM jobs WHERE source = 'test_phase4';")
             conn.commit()

@@ -37,3 +37,15 @@ class ResumeProfile(BaseModel):
     target_roles: list[str] = Field(default_factory=list)
     locations: list[str] = Field(default_factory=list)
     education: list[str] = Field(default_factory=list)
+
+
+class Preferences(BaseModel):
+    """Hard filters and user preferences for job retrieval."""
+
+    resume_id: int | None = None
+    remote_only: bool = False
+    locations: list[str] = Field(default_factory=list)
+    never_keywords: list[str] = Field(default_factory=list)
+    never_companies: list[str] = Field(default_factory=list)
+    min_seniority: Seniority | None = None
+    max_seniority: Seniority | None = None
