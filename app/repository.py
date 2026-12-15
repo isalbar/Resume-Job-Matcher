@@ -301,3 +301,74 @@ def search_jobs(
         results.append((job, float(row[13])))
     return results
 
+
+def get_resume_data(
+    conn: psycopg.Connection,
+    resume_id: int,
+) -> tuple[str, str, ResumeProfile, list[float] | None, Preferences] | None:
+    """Load resume raw_text, content_hash, profile, embedding, and preferences."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                r.raw_text,
+                r.content_hash,
+                r.profile,
+                r.embedding::text,
+                COALESCE(p.remote_only, FALSE),
+                COALESCE(p.locations, '{}'),
+                COALESCE(p.never_keywords, '{}'),
+                COALESCE(p.never_companies, '{}'),
+                p.min_seniority,
+                p.max_seniority
+            FROM resumes r
+            LEFT JOIN preferences p ON p.resume_id = r.id
+            WHERE r.id = %s;
+            """,
+            (resume_id,),
+        )
+        row = cur.fetchone()
+    if row is None:
+        return None
+
+    profile = ResumeProfile.model_validate(row[2])
+    embedding = json.loads(row[3]) if row[3] else None
+    prefs = Preferences(
+        resume_id=resume_id,
+        remote_only=bool(row[4]),
+        locations=list(row[5] or []),
+        never_keywords=list(row[6] or []),
+        never_companies=list(row[7] or []),
+        min_seniority=row[8],
+        max_seniority=row[9],
+    )
+    return str(row[0]), str(row[1]), profile, embedding, prefs
+
+
+def get_feedback_skill_sets(
+    conn: psycopg.Connection,
+    resume_id: int,
+) -> tuple[tuple[frozenset[str], ...], tuple[frozenset[str], ...]]:
+    """Return (up_skill_sets, down_skill_sets) from prior feedback for `resume_id`."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT f.signal, j.skills
+            FROM feedback f
+            JOIN jobs j ON j.id = f.job_id
+            WHERE f.resume_id = %s AND f.signal IN ('up', 'down');
+            """,
+            (resume_id,),
+        )
+        rows = cur.fetchall()
+
+    up_sets: list[frozenset[str]] = []
+    down_sets: list[frozenset[str]] = []
+    for signal, skills in rows:
+        skill_set = frozenset(s.strip().lower() for s in (skills or []) if s.strip())
+        if signal == "up":
+            up_sets.append(skill_set)
+        elif signal == "down":
+            down_sets.append(skill_set)
+    return tuple(up_sets), tuple(down_sets)
+

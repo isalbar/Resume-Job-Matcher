@@ -43,4 +43,6 @@ class MockProvider:
                 "locations": ["Worldwide"],
                 "education": [],
             }
+        if schema.__name__ == "RerankResult":
+            return {"job_ids": []}
         return {}

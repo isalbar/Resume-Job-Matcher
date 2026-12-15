@@ -15,3 +15,19 @@ Resume text:
 {resume_text}
 \"\"\"
 """
+
+RERANK_VERSION = "v1"
+
+RERANK_V1 = """You are re-ranking candidate jobs for a software/tech candidate.
+
+Candidate profile:
+- Headline: {headline}
+- Seniority: {seniority}
+- Skills: {skills}
+- Target roles: {target_roles}
+
+Candidate jobs (rank from best fit to worst fit):
+{jobs_block}
+
+Return JSON with a single key "job_ids" containing all job IDs ordered from best fit to worst fit.
+"""

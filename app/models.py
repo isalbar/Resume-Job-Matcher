@@ -49,3 +49,48 @@ class Preferences(BaseModel):
     never_companies: list[str] = Field(default_factory=list)
     min_seniority: Seniority | None = None
     max_seniority: Seniority | None = None
+
+
+class Reason(BaseModel):
+    """Single grounded reason explaining why a job fits a candidate."""
+
+    claim: str = Field(description="Why this job fits, one sentence")
+    evidence: str = Field(description="Exact short quote from the job or resume text")
+    source: Literal["job", "resume"]
+
+
+class Explanation(BaseModel):
+    """LLM-generated match explanation (validated, then grounding-checked)."""
+
+    fit_score: int = Field(ge=0, le=100)
+    reasons: list[Reason] = Field(default_factory=list, max_length=4)
+    missing_skills: list[str] = Field(default_factory=list)
+    concerns: list[str] = Field(default_factory=list, max_length=3)
+    grounded: bool = True
+    fallback: bool = False
+
+
+class ScoreBreakdown(BaseModel):
+    """Component and total hybrid ranking scores."""
+
+    semantic: float
+    skills: float
+    seniority: float
+    recency: float
+    total: float
+
+
+class Match(BaseModel):
+    """Ranked job match returned by the matching pipeline."""
+
+    job: Job
+    score: ScoreBreakdown
+    matched_skills: list[str]
+    missing_skills: list[str]
+    explanation: Explanation | None = None
+
+
+class RerankResult(BaseModel):
+    """Validated LLM re-ranking output containing ordered job IDs."""
+
+    job_ids: list[int] = Field(default_factory=list)
