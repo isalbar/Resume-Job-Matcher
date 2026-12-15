@@ -1,13 +1,17 @@
 """Database connection pool and schema initialization."""
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-
-import psycopg
-from psycopg_pool import ConnectionPool
+from typing import TYPE_CHECKING
 
 from app.config import get_settings
+
+if TYPE_CHECKING:
+    import psycopg
+    from psycopg_pool import ConnectionPool
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
@@ -18,6 +22,8 @@ def get_pool() -> ConnectionPool:
     """Return a lazily initialized psycopg connection pool."""
     global _pool
     if _pool is None:
+        from psycopg_pool import ConnectionPool
+
         settings = get_settings()
         _pool = ConnectionPool(conninfo=settings.database_url, open=True)
     return _pool
@@ -41,6 +47,8 @@ def get_conn() -> Iterator[psycopg.Connection]:
 
 def init_db() -> None:
     """Create the pgvector extension and all tables defined in schema.sql."""
+    import psycopg
+
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
     settings = get_settings()
     with psycopg.connect(settings.database_url) as conn:

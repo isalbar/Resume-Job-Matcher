@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume–Job Matcher</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Resume–Job Matcher</h1>
+        <p class="subtitle">Semantic search + hybrid ranking with evidence-grounded reasons</p>
+      </div>
+      <div id="health-pill" class="health-pill" aria-live="polite">Checking status…</div>
+    </div>
+  </header>
+
+  <div id="no-key-banner" class="banner hidden" role="status">
+    Running without an LLM key: using fallback extraction and template reasons.
+  </div>
+
+  <main class="container layout">
+    <aside class="sidebar">
+      <section class="card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">1. Upload Resume</h2>
+        <form id="upload-form">
+          <label for="resume-file" class="file-label">Choose PDF or TXT (max 2 MB)</label>
+          <input id="resume-file" name="file" type="file" accept=".pdf,.txt" required />
+          <button type="submit" id="upload-btn" class="btn btn-primary">Upload &amp; Match</button>
+        </form>
+        <p id="upload-status" class="status-text" aria-live="polite"></p>
+      </section>
+
+      <section id="profile-section" class="card hidden" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">2. Extracted Profile</h2>
+        <p id="profile-headline" class="profile-headline"></p>
+        <p class="profile-meta">Seniority: <strong id="profile-seniority"></strong></p>
+
+        <div class="skills-editor">
+          <label for="new-skill-input">Skills (editable)</label>
+          <div id="skills-chips" class="chips"></div>
+          <div class="inline-row">
+            <input id="new-skill-input" type="text" placeholder="Add skill (e.g. docker)" />
+            <button type="button" id="add-skill-btn" class="btn btn-secondary">Add</button>
+          </div>
+          <button type="button" id="save-skills-btn" class="btn btn-secondary full-width">
+            Save Skills &amp; Re-match
+          </button>
+        </div>
+      </section>
+
+      <section id="prefs-section" class="card hidden" aria-labelledby="prefs-heading">
+        <h2 id="prefs-heading">3. Preferences</h2>
+        <form id="prefs-form">
+          <label class="checkbox-row">
+            <input id="pref-remote" type="checkbox" />
+            <span>Remote only</span>
+          </label>
+
+          <label for="pref-locations">Locations (comma-separated)</label>
+          <input id="pref-locations" type="text" placeholder="India, USA, Europe" />
+
+          <label for="pref-never-keywords">Never keywords</label>
+          <input id="pref-never-keywords" type="text" placeholder="sales, unpaid" />
+
+          <label for="pref-never-companies">Never companies</label>
+          <input id="pref-never-companies" type="text" placeholder="Acme Corp" />
+
+          <button type="submit" class="btn btn-primary full-width">Apply &amp; Refresh Matches</button>
+        </form>
+        <p id="prefs-status" class="status-text" aria-live="polite"></p>
+      </section>
+    </aside>
+
+    <section class="results-col" aria-labelledby="matches-heading">
+      <div class="results-header">
+        <h2 id="matches-heading">Top Matches</h2>
+        <span id="matches-count" class="muted"></span>
+      </div>
+      <div id="error-box" class="error-box hidden" role="alert"></div>
+      <div id="loading-box" class="loading-box hidden" aria-live="polite">
+        Finding and explaining your best matches…
+      </div>
+      <div id="matches-list" class="matches-list">
+        <p class="empty-state">Upload a resume on the left to see ranked job matches.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="job-modal" class="job-modal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h3 id="modal-title"></h3>
+      <button type="button" id="modal-close" class="btn btn-secondary" aria-label="Close">✕</button>
+    </div>
+    <p id="modal-meta" class="muted"></p>
+    <pre id="modal-description" class="modal-description"></pre>
+    <p><a id="modal-link" href="#" target="_blank" rel="noopener noreferrer">Open original posting ↗</a></p>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Jobs via <a href="https://remotive.com" target="_blank" rel="noopener noreferrer">Remotive</a></span>
+      <span class="muted"> · Seed jobs and evaluation personas are synthetic</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

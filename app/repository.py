@@ -416,3 +416,123 @@ def save_cached_explanation(
         )
     conn.commit()
 
+
+def update_preferences(
+    conn: psycopg.Connection,
+    resume_id: int,
+    prefs: Preferences,
+) -> Preferences:
+    """Upsert preferences for `resume_id` and return the saved Preferences."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO preferences (
+                resume_id, remote_only, locations, never_keywords,
+                never_companies, min_seniority, max_seniority, updated_at
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, now())
+            ON CONFLICT (resume_id) DO UPDATE SET
+                remote_only = EXCLUDED.remote_only,
+                locations = EXCLUDED.locations,
+                never_keywords = EXCLUDED.never_keywords,
+                never_companies = EXCLUDED.never_companies,
+                min_seniority = EXCLUDED.min_seniority,
+                max_seniority = EXCLUDED.max_seniority,
+                updated_at = now();
+            """,
+            (
+                resume_id,
+                prefs.remote_only,
+                prefs.locations,
+                prefs.never_keywords,
+                prefs.never_companies,
+                prefs.min_seniority,
+                prefs.max_seniority,
+            ),
+        )
+    conn.commit()
+    return prefs.model_copy(update={"resume_id": resume_id})
+
+
+def update_resume_skills(
+    conn: psycopg.Connection,
+    resume_id: int,
+    skills: list[str],
+    embedding: Sequence[float] | None = None,
+) -> ResumeProfile | None:
+    """Update the skills list inside a resume's JSONB profile and optional embedding."""
+    data = get_resume_data(conn, resume_id)
+    if data is None:
+        return None
+    _, _, profile, _, _ = data
+    updated = profile.model_copy(update={"skills": skills})
+    vec_literal = _format_vector(embedding) if embedding is not None else None
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE resumes
+            SET profile = %s::jsonb,
+                embedding = COALESCE(%s::vector, embedding)
+            WHERE id = %s;
+            """,
+            (json.dumps(updated.model_dump()), vec_literal, resume_id),
+        )
+    conn.commit()
+    return updated
+
+
+def record_feedback(
+    conn: psycopg.Connection,
+    resume_id: int,
+    job_id: int,
+    signal: str,
+) -> int:
+    """Persist a feedback signal ('up', 'down', 'never_company', 'never_job')."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO feedback (resume_id, job_id, signal)
+            VALUES (%s, %s, %s)
+            RETURNING id;
+            """,
+            (resume_id, job_id, signal),
+        )
+        row = cur.fetchone()
+        assert row is not None
+        feedback_id = int(row[0])
+    conn.commit()
+    return feedback_id
+
+
+def get_job_by_id(conn: psycopg.Connection, job_id: int) -> Job | None:
+    """Fetch a single Job by its primary key id."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                id, source, source_id, title, company, location, is_remote,
+                seniority, skills, description, url, posted_at, content_hash
+            FROM jobs
+            WHERE id = %s;
+            """,
+            (job_id,),
+        )
+        row = cur.fetchone()
+    if row is None:
+        return None
+    return Job(
+        id=int(row[0]),
+        source=str(row[1]),
+        source_id=str(row[2]),
+        title=str(row[3]),
+        company=str(row[4]),
+        location=row[5],
+        is_remote=bool(row[6]),
+        seniority=row[7],
+        skills=list(row[8] or []),
+        description=str(row[9]),
+        url=row[10],
+        posted_at=row[11],
+        content_hash=str(row[12]),
+    )
+

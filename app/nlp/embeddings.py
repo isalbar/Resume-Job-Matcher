@@ -1,11 +1,16 @@
 """Lazy-loaded sentence-transformers embedding wrapper."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 from app.config import get_settings
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 EMBEDDING_DIM = 384
 _model: SentenceTransformer | None = None
@@ -15,6 +20,8 @@ def get_model() -> SentenceTransformer:
     """Return the lazily initialized SentenceTransformer singleton."""
     global _model
     if _model is None:
+        from sentence_transformers import SentenceTransformer
+
         settings = get_settings()
         _model = SentenceTransformer(settings.embedding_model)
     return _model

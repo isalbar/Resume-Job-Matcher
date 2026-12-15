@@ -1,0 +1,317 @@
+const state = {
+  resumeId: null,
+  skills: [],
+};
+
+const el = (id) => document.getElementById(id);
+
+function showError(msg) {
+  const box = el("error-box");
+  if (!msg) {
+    box.classList.add("hidden");
+    box.textContent = "";
+    return;
+  }
+  box.textContent = msg;
+  box.classList.remove("hidden");
+}
+
+function setLoading(isLoading) {
+  el("loading-box").classList.toggle("hidden", !isLoading);
+}
+
+function parseCsv(value) {
+  return value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+async function checkHealth() {
+  try {
+    const res = await fetch("/health");
+    const data = await res.json();
+    const pill = el("health-pill");
+    pill.textContent = data.db ? "DB: connected" : "DB: unavailable";
+    if (!data.has_llm_key) {
+      el("no-key-banner").classList.remove("hidden");
+    }
+  } catch {
+    el("health-pill").textContent = "API: offline";
+  }
+}
+
+function renderSkillChips() {
+  const container = el("skills-chips");
+  container.innerHTML = "";
+  state.skills.forEach((skill, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = skill + " ";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label", `Remove ${skill}`);
+    btn.textContent = "×";
+    btn.addEventListener("click", () => {
+      state.skills.splice(idx, 1);
+      renderSkillChips();
+    });
+    chip.appendChild(btn);
+    container.appendChild(chip);
+  });
+}
+
+function renderProfile(profile) {
+  el("profile-section").classList.remove("hidden");
+  el("prefs-section").classList.remove("hidden");
+  el("profile-headline").textContent = profile.headline || "Candidate";
+  el("profile-seniority").textContent = profile.seniority || "unknown";
+  state.skills = [...(profile.skills || [])];
+  renderSkillChips();
+}
+
+async function loadMatches() {
+  if (!state.resumeId) return;
+  showError("");
+  setLoading(true);
+  try {
+    const res = await fetch(`/api/resumes/${state.resumeId}/matches?explain=true`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "Failed to fetch matches");
+    }
+    const data = await res.json();
+    renderMatches(data.matches || []);
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function sendFeedback(jobId, signal) {
+  if (!state.resumeId) return;
+  try {
+    const res = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resume_id: state.resumeId, job_id: jobId, signal }),
+    });
+    if (!res.ok) throw new Error("Feedback failed");
+    if (signal === "never_company" || signal === "never_job") {
+      await loadMatches();
+    }
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+async function openJobModal(jobId) {
+  try {
+    const res = await fetch(`/api/jobs/${jobId}`);
+    if (!res.ok) throw new Error("Failed to load job details");
+    const job = await res.json();
+    el("modal-title").textContent = `${job.title} — ${job.company}`;
+    el("modal-meta").textContent = `${job.location || "Remote"} · ${job.seniority}`;
+    el("modal-description").textContent = job.description || "";
+    const link = el("modal-link");
+    if (job.url) {
+      link.href = job.url;
+      link.classList.remove("hidden");
+    } else {
+      link.classList.add("hidden");
+    }
+    el("job-modal").showModal();
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+function renderMatches(matches) {
+  const list = el("matches-list");
+  el("matches-count").textContent = `${matches.length} match(es)`;
+  list.innerHTML = "";
+
+  if (!matches.length) {
+    list.innerHTML = '<p class="empty-state">No matching jobs found with current filters.</p>';
+    return;
+  }
+
+  matches.forEach((m) => {
+    const card = document.createElement("article");
+    card.className = "match-card";
+
+    const top = document.createElement("div");
+    top.className = "match-top";
+
+    const titleWrap = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.className = "match-title";
+    const titleBtn = document.createElement("button");
+    titleBtn.type = "button";
+    titleBtn.textContent = m.job.title;
+    titleBtn.addEventListener("click", () => openJobModal(m.job.id));
+    h3.appendChild(titleBtn);
+
+    const meta = document.createElement("p");
+    meta.className = "muted";
+    meta.textContent = `${m.job.company} · ${m.job.location || "Remote"} · ${m.job.seniority}`;
+    titleWrap.append(h3, meta);
+
+    const badge = document.createElement("span");
+    badge.className = "score-badge";
+    badge.textContent = `${Math.round(m.score.total * 100)}% fit`;
+    top.append(titleWrap, badge);
+
+    const bar = document.createElement("div");
+    bar.className = "breakdown-bar";
+    bar.innerHTML = `
+      <span class="seg-sem" style="width:${Math.round(m.score.semantic * 55)}%"></span>
+      <span class="seg-skill" style="width:${Math.round(m.score.skills * 25)}%"></span>
+      <span class="seg-sen" style="width:${Math.round(m.score.seniority * 10)}%"></span>
+      <span class="seg-rec" style="width:${Math.round(m.score.recency * 10)}%"></span>
+    `;
+
+    const legend = document.createElement("div");
+    legend.className = "breakdown-legend";
+    legend.textContent =
+      `Semantic ${m.score.semantic.toFixed(2)} · Skills ${m.score.skills.toFixed(2)} · ` +
+      `Seniority ${m.score.seniority.toFixed(2)} · Recency ${m.score.recency.toFixed(2)}`;
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    (m.matched_skills || []).forEach((s) => {
+      const c = document.createElement("span");
+      c.className = "chip chip-match";
+      c.textContent = `✓ ${s}`;
+      chips.appendChild(c);
+    });
+    (m.missing_skills || []).slice(0, 6).forEach((s) => {
+      const c = document.createElement("span");
+      c.className = "chip chip-miss";
+      c.textContent = `+ ${s}`;
+      chips.appendChild(c);
+    });
+
+    card.append(top, bar, legend, chips);
+
+    if (m.explanation && (m.explanation.reasons || []).length) {
+      const ul = document.createElement("ul");
+      ul.className = "reasons-list";
+      m.explanation.reasons.forEach((r) => {
+        const li = document.createElement("li");
+        li.textContent = r.claim + " ";
+        const quote = document.createElement("span");
+        quote.className = "evidence-quote";
+        quote.textContent = `"${r.evidence}" (${r.source})`;
+        li.appendChild(quote);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+
+    const fbRow = document.createElement("div");
+    fbRow.className = "feedback-row";
+    [
+      ["👍 Good match", "up"],
+      ["👎 Weak match", "down"],
+      ["Never this company", "never_company"],
+      ["Not for me", "never_job"],
+    ].forEach(([label, sig]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-secondary";
+      b.textContent = label;
+      b.addEventListener("click", () => sendFeedback(m.job.id, sig));
+      fbRow.appendChild(b);
+    });
+    card.appendChild(fbRow);
+
+    list.appendChild(card);
+  });
+}
+
+el("upload-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fileInput = el("resume-file");
+  if (!fileInput.files.length) return;
+  showError("");
+  el("upload-status").textContent = "Uploading and profiling…";
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  try {
+    const res = await fetch("/api/resumes", { method: "POST", body: formData });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "Upload failed");
+    }
+    const data = await res.json();
+    state.resumeId = data.resume_id;
+    renderProfile(data.profile);
+    el("upload-status").textContent = `Saved as resume #${state.resumeId}.`;
+    await loadMatches();
+  } catch (err) {
+    el("upload-status").textContent = "";
+    showError(err.message);
+  }
+});
+
+el("add-skill-btn").addEventListener("click", () => {
+  const input = el("new-skill-input");
+  const val = input.value.trim();
+  if (val && !state.skills.includes(val.toLowerCase())) {
+    state.skills.push(val.toLowerCase());
+    renderSkillChips();
+  }
+  input.value = "";
+});
+
+el("save-skills-btn").addEventListener("click", async () => {
+  if (!state.resumeId) return;
+  showError("");
+  try {
+    const res = await fetch(`/api/resumes/${state.resumeId}/skills`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ skills: state.skills }),
+    });
+    if (!res.ok) throw new Error("Failed to save skills");
+    const data = await res.json();
+    renderProfile(data.profile);
+    await loadMatches();
+  } catch (err) {
+    showError(err.message);
+  }
+});
+
+el("prefs-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!state.resumeId) return;
+  showError("");
+  el("prefs-status").textContent = "Saving preferences…";
+  const payload = {
+    resume_id: state.resumeId,
+    remote_only: el("pref-remote").checked,
+    locations: parseCsv(el("pref-locations").value),
+    never_keywords: parseCsv(el("pref-never-keywords").value),
+    never_companies: parseCsv(el("pref-never-companies").value),
+  };
+  try {
+    const res = await fetch(`/api/resumes/${state.resumeId}/preferences`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Failed to save preferences");
+    el("prefs-status").textContent = "Preferences updated.";
+    await loadMatches();
+  } catch (err) {
+    el("prefs-status").textContent = "";
+    showError(err.message);
+  }
+});
+
+el("modal-close").addEventListener("click", () => el("job-modal").close());
+
+checkHealth();
