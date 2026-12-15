@@ -95,3 +95,36 @@ def deactivate_missing(conn: psycopg.Connection, source: str, seen_ids: Sequence
         deactivated = cur.rowcount
     conn.commit()
     return deactivated
+
+
+def get_jobs_needing_embedding(conn: psycopg.Connection) -> list[tuple[int, str, str]]:
+    """Return (id, title, description) for active jobs missing an embedding."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT id, title, description
+            FROM jobs
+            WHERE is_active = TRUE AND embedding IS NULL
+            ORDER BY id;
+            """
+        )
+        return [(int(row[0]), str(row[1]), str(row[2])) for row in cur.fetchall()]
+
+
+def update_job_embeddings(
+    conn: psycopg.Connection,
+    items: Sequence[tuple[int, Sequence[float]]],
+) -> int:
+    """Persist computed embeddings for a sequence of (job_id, vector) pairs."""
+    if not items:
+        return 0
+    with conn.cursor() as cur:
+        for job_id, vec in items:
+            vec_literal = "[" + ",".join(f"{float(x):.8f}" for x in vec) + "]"
+            cur.execute(
+                "UPDATE jobs SET embedding = %s::vector, updated_at = now() WHERE id = %s;",
+                (vec_literal, job_id),
+            )
+    conn.commit()
+    return len(items)
+

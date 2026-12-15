@@ -9,19 +9,35 @@ from app.db import close_pool, get_conn
 from app.ingest.remotive import fetch_jobs
 from app.ingest.seed import load_seed_jobs
 from app.models import Job
-from app.repository import deactivate_missing, upsert_jobs
+from app.nlp.embeddings import embed, job_embedding_text
+from app.nlp.seniority import from_title
+from app.nlp.skills import extract_skills
+from app.repository import (
+    deactivate_missing,
+    get_jobs_needing_embedding,
+    update_job_embeddings,
+    upsert_jobs,
+)
 
 SourceOption = Literal["remotive", "seed", "both"]
 
 
+def _enrich_jobs(jobs: list[Job]) -> list[Job]:
+    """Populate canonical skills and inferred seniority on each Job."""
+    for job in jobs:
+        job.skills = extract_skills(f"{job.title}\n{job.description}")
+        job.seniority = from_title(job.title)
+    return jobs
+
+
 def run_ingest(source: SourceOption = "both") -> dict[str, tuple[int, int, int, int]]:
-    """Fetch jobs from the requested source(s), upsert into Postgres, and return counts."""
+    """Fetch jobs from the requested source(s), enrich, upsert, and embed missing."""
     settings = get_settings()
     batches: dict[str, list[Job]] = {}
 
     if source in ("remotive", "both"):
         try:
-            batches["remotive"] = fetch_jobs(limit=settings.remotive_limit)
+            batches["remotive"] = _enrich_jobs(fetch_jobs(limit=settings.remotive_limit))
         except Exception as exc:
             if source == "remotive":
                 raise
@@ -31,7 +47,7 @@ def run_ingest(source: SourceOption = "both") -> dict[str, tuple[int, int, int, 
             )
 
     if source in ("seed", "both"):
-        batches["seed"] = load_seed_jobs()
+        batches["seed"] = _enrich_jobs(load_seed_jobs())
 
     results: dict[str, tuple[int, int, int, int]] = {}
     with get_conn() as conn:
@@ -43,6 +59,19 @@ def run_ingest(source: SourceOption = "both") -> dict[str, tuple[int, int, int, 
                 f"[{src_name}] fetched={len(jobs)} inserted={inserted} "
                 f"updated={updated} unchanged={unchanged} deactivated={deactivated}"
             )
+
+        pending = get_jobs_needing_embedding(conn)
+        if pending:
+            texts = [job_embedding_text(title, desc) for _, title, desc in pending]
+            vectors = embed(texts, batch_size=32)
+            items = [
+                (job_id, vec.tolist())
+                for (job_id, _, _), vec in zip(pending, vectors, strict=True)
+            ]
+            embedded_count = update_job_embeddings(conn, items)
+        else:
+            embedded_count = 0
+        print(f"Embedded {embedded_count} job(s).")
     return results
 
 
