@@ -34,3 +34,4 @@ uploads/*.pdf
 Thumbs.db
 .vscode/
 .idea/
+postgresql-*-windows-x64.exe
