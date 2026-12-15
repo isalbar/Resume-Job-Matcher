@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Seniority = Literal["intern", "junior", "mid", "senior", "lead", "unknown"]
 
@@ -24,3 +24,16 @@ class Job(BaseModel):
     url: str | None = None
     posted_at: datetime | None = None
     content_hash: str
+
+
+class ResumeProfile(BaseModel):
+    """Structured candidate profile extracted from a resume."""
+
+    name: str | None = None
+    headline: str = Field(description="One-line summary of the candidate")
+    skills: list[str] = Field(default_factory=list)
+    years_experience: float = Field(ge=0, le=50, default=0)
+    seniority: Seniority = "unknown"
+    target_roles: list[str] = Field(default_factory=list)
+    locations: list[str] = Field(default_factory=list)
+    education: list[str] = Field(default_factory=list)

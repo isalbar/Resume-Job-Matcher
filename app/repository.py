@@ -1,10 +1,12 @@
 """Database repository functions for jobs and matching."""
 
+import json
 from collections.abc import Sequence
 
 import psycopg
 
-from app.models import Job
+from app.models import Job, ResumeProfile
+from app.resume.profile import resume_content_hash
 
 _UPSERT_JOB_SQL = """
 INSERT INTO jobs (
@@ -127,4 +129,44 @@ def update_job_embeddings(
             )
     conn.commit()
     return len(items)
+
+
+def save_resume(
+    conn: psycopg.Connection,
+    raw_text: str,
+    profile: ResumeProfile,
+    embedding: Sequence[float] | None = None,
+) -> int:
+    """Store or update a resume and ensure a default preferences row exists; return resume_id."""
+    content_hash = resume_content_hash(raw_text)
+    vec_literal = (
+        "[" + ",".join(f"{float(x):.8f}" for x in embedding) + "]"
+        if embedding is not None
+        else None
+    )
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO resumes (content_hash, raw_text, profile, embedding)
+            VALUES (%s, %s, %s::jsonb, %s::vector)
+            ON CONFLICT (content_hash) DO UPDATE SET
+                profile = EXCLUDED.profile,
+                embedding = COALESCE(EXCLUDED.embedding, resumes.embedding)
+            RETURNING id;
+            """,
+            (content_hash, raw_text, json.dumps(profile.model_dump()), vec_literal),
+        )
+        row = cur.fetchone()
+        assert row is not None
+        resume_id = int(row[0])
+        cur.execute(
+            """
+            INSERT INTO preferences (resume_id)
+            VALUES (%s)
+            ON CONFLICT (resume_id) DO NOTHING;
+            """,
+            (resume_id,),
+        )
+    conn.commit()
+    return resume_id
 

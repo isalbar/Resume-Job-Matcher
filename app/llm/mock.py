@@ -1,0 +1,46 @@
+"""Deterministic MockProvider for tests and offline/no-key mode."""
+
+from collections.abc import Sequence
+from typing import Any
+
+from pydantic import BaseModel
+
+
+class MockProvider:
+    """In-memory mock LLMProvider returning canned or scripted JSON responses."""
+
+    def __init__(self, responses: Sequence[dict[str, Any] | Exception] | None = None) -> None:
+        self._responses = list(responses) if responses is not None else None
+        self.calls: int = 0
+        self.prompts: list[str] = []
+
+    def generate_json(
+        self,
+        prompt: str,
+        schema: type[BaseModel],
+        timeout: float,
+    ) -> dict[str, Any]:
+        """Return the next scripted response/exception or a default valid payload."""
+        self.calls += 1
+        self.prompts.append(prompt)
+
+        if self._responses is not None:
+            if not self._responses:
+                raise RuntimeError("MockProvider exhausted scripted responses")
+            item = self._responses.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        if schema.__name__ == "ResumeProfile":
+            return {
+                "name": "Candidate",
+                "headline": "Software Engineer",
+                "skills": ["python", "postgresql", "fastapi"],
+                "years_experience": 2.0,
+                "seniority": "mid",
+                "target_roles": ["Backend Engineer"],
+                "locations": ["Worldwide"],
+                "education": [],
+            }
+        return {}
