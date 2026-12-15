@@ -60,3 +60,18 @@ Job posting ({title} at {company}):
 {job_text}
 \"\"\"
 """
+
+PREFERENCE_UPDATE_VERSION = "v1"
+
+PREFERENCE_UPDATE_V1 = """Convert the user's job-search preference note into structured JSON.
+
+Rules:
+- Only set fields explicitly requested in the note; leave unmentioned fields null or empty [].
+- Valid seniority values: "intern", "junior", "mid", "senior", "lead".
+- Return valid JSON matching PreferenceUpdate and nothing else.
+
+User note:
+\"\"\"
+{note}
+\"\"\"
+"""

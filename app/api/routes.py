@@ -11,6 +11,7 @@ from app.db import get_conn
 from app.llm.base import LLMProvider
 from app.llm.gemini import GeminiProvider
 from app.matching.pipeline import match
+from app.matching.preferences import merge_preferences, parse_preference_update
 from app.models import Job, Match, Preferences, ResumeProfile
 from app.nlp.embeddings import embed
 from app.repository import (
@@ -83,6 +84,12 @@ class FeedbackRequest(BaseModel):
     signal: Literal["up", "down", "never_company", "never_job"]
 
 
+class NaturalPreferenceRequest(BaseModel):
+    """Payload for natural-language preference updates."""
+
+    text: str = Field(min_length=1, max_length=1000)
+
+
 @router.get("/health")
 def health_check(conn: DbConn) -> dict[str, Any]:
     """Return database connectivity, embedding model, and LLM key status."""
@@ -152,6 +159,39 @@ def put_preferences(
         raise HTTPException(status_code=404, detail=f"Resume {resume_id} not found.")
     saved = update_preferences(conn, resume_id, prefs)
     return {"resume_id": resume_id, "preferences": saved}
+
+
+@router.post("/api/resumes/{resume_id}/preferences/natural")
+def post_natural_preferences(
+    resume_id: int,
+    payload: NaturalPreferenceRequest,
+    conn: DbConn,
+    provider: ProviderDep,
+) -> dict[str, Any]:
+    """Parse a natural-language preference note and merge it into saved preferences."""
+    data = get_resume_data(conn, resume_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail=f"Resume {resume_id} not found.")
+    _, _, _, _, current_prefs = data
+
+    update = parse_preference_update(payload.text, provider=provider)
+    if update is None:
+        return {
+            "applied": False,
+            "message": (
+                "Could not parse preference note (no LLM key or invalid output). "
+                "Please use the form fields."
+            ),
+            "preferences": current_prefs,
+        }
+
+    merged = merge_preferences(current_prefs, update)
+    saved = update_preferences(conn, resume_id, merged)
+    return {
+        "applied": True,
+        "message": "Preferences updated from your note.",
+        "preferences": saved,
+    }
 
 
 @router.put("/api/resumes/{resume_id}/skills", response_model=ResumeUploadResponse)

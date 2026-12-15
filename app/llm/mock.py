@@ -52,4 +52,13 @@ class MockProvider:
                 "missing_skills": [],
                 "concerns": [],
             }
+        if schema.__name__ == "PreferenceUpdate":
+            return {
+                "remote_only": True,
+                "add_locations": [],
+                "add_never_keywords": ["sales"],
+                "add_never_companies": [],
+                "min_seniority": "junior",
+                "max_seniority": None,
+            }
         return {}

@@ -94,3 +94,14 @@ class RerankResult(BaseModel):
     """Validated LLM re-ranking output containing ordered job IDs."""
 
     job_ids: list[int] = Field(default_factory=list)
+
+
+class PreferenceUpdate(BaseModel):
+    """Structured preference changes parsed from natural language."""
+
+    remote_only: bool | None = None
+    add_locations: list[str] = Field(default_factory=list)
+    add_never_keywords: list[str] = Field(default_factory=list)
+    add_never_companies: list[str] = Field(default_factory=list)
+    min_seniority: Seniority | None = None
+    max_seniority: Seniority | None = None

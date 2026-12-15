@@ -61,6 +61,13 @@ function renderSkillChips() {
   });
 }
 
+function renderPreferences(prefs) {
+  el("pref-remote").checked = Boolean(prefs.remote_only);
+  el("pref-locations").value = (prefs.locations || []).join(", ");
+  el("pref-never-keywords").value = (prefs.never_keywords || []).join(", ");
+  el("pref-never-companies").value = (prefs.never_companies || []).join(", ");
+}
+
 function renderProfile(profile) {
   el("profile-section").classList.remove("hidden");
   el("prefs-section").classList.remove("hidden");
@@ -98,7 +105,14 @@ async function sendFeedback(jobId, signal) {
       body: JSON.stringify({ resume_id: state.resumeId, job_id: jobId, signal }),
     });
     if (!res.ok) throw new Error("Feedback failed");
-    if (signal === "never_company" || signal === "never_job") {
+    if (signal === "never_company") {
+      const detailRes = await fetch(`/api/resumes/${state.resumeId}`);
+      if (detailRes.ok) {
+        const detail = await detailRes.json();
+        if (detail.preferences) renderPreferences(detail.preferences);
+      }
+      await loadMatches();
+    } else if (signal === "never_job") {
       await loadMatches();
     }
   } catch (err) {
@@ -313,5 +327,32 @@ el("prefs-form").addEventListener("submit", async (e) => {
 });
 
 el("modal-close").addEventListener("click", () => el("job-modal").close());
+
+el("nl-pref-btn").addEventListener("click", async () => {
+  if (!state.resumeId) return;
+  const input = el("nl-pref-input");
+  const text = input.value.trim();
+  if (!text) return;
+  showError("");
+  el("prefs-status").textContent = "Parsing preference note…";
+  try {
+    const res = await fetch(`/api/resumes/${state.resumeId}/preferences/natural`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) throw new Error("Failed to apply natural-language preference");
+    const data = await res.json();
+    el("prefs-status").textContent = data.message || "";
+    if (data.preferences) renderPreferences(data.preferences);
+    if (data.applied) {
+      input.value = "";
+      await loadMatches();
+    }
+  } catch (err) {
+    el("prefs-status").textContent = "";
+    showError(err.message);
+  }
+});
 
 checkHealth();

@@ -115,3 +115,70 @@ def test_search_jobs_never_keywords_removes_sales() -> None:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM jobs WHERE source = 'test_phase4';")
             conn.commit()
+
+
+def test_feedback_never_company_removes_company_from_next_matches() -> None:
+    """Verify 'never_company' feedback removes that company from the very next match()."""
+    import psycopg
+
+    from app.matching.pipeline import match
+    from app.models import ResumeProfile
+    from app.repository import record_feedback, save_resume, update_job_embeddings, upsert_jobs
+
+    settings = get_settings()
+    with psycopg.connect(settings.database_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM jobs WHERE source = 'test_phase8';")
+            cur.execute("DELETE FROM resumes WHERE content_hash = 'phase8_hash_check';")
+        conn.commit()
+
+        resume_id: int | None = None
+        try:
+            j1 = Job(
+                source="test_phase8",
+                source_id="p8-1",
+                title="Python Engineer",
+                company="BlockedCo",
+                location="Worldwide",
+                is_remote=True,
+                skills=["python", "fastapi"],
+                description="Python and FastAPI backend.",
+                content_hash=content_hash("Python Engineer", "BlockedCo", "Python and FastAPI"),
+            )
+            j2 = Job(
+                source="test_phase8",
+                source_id="p8-2",
+                title="Python Engineer",
+                company="GoodCo",
+                location="Worldwide",
+                is_remote=True,
+                skills=["python", "fastapi"],
+                description="Python and FastAPI backend.",
+                content_hash=content_hash("Python Engineer", "GoodCo", "Python and FastAPI"),
+            )
+            upsert_jobs(conn, [j1, j2])
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT id, company FROM jobs WHERE source = 'test_phase8' ORDER BY source_id;"
+                )
+                rows = cur.fetchall()
+            vec = [0.05] * 384
+            update_job_embeddings(conn, [(int(r[0]), vec) for r in rows])
+            blocked_job_id = int(rows[0][0])
+
+            profile = ResumeProfile(headline="Python Dev", skills=["python", "fastapi"])
+            resume_id = save_resume(conn, "phase8 unique resume text", profile, embedding=vec)
+
+            before_companies = [m.job.company for m in match(conn, resume_id)]
+            assert "BlockedCo" in before_companies
+
+            record_feedback(conn, resume_id, blocked_job_id, "never_company")
+            after_companies = [m.job.company for m in match(conn, resume_id)]
+            assert "BlockedCo" not in after_companies
+            assert "GoodCo" in after_companies
+        finally:
+            with conn.cursor() as cur:
+                if resume_id is not None:
+                    cur.execute("DELETE FROM resumes WHERE id = %s;", (resume_id,))
+                cur.execute("DELETE FROM jobs WHERE source = 'test_phase8';")
+            conn.commit()

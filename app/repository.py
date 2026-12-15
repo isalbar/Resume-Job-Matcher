@@ -487,7 +487,7 @@ def record_feedback(
     job_id: int,
     signal: str,
 ) -> int:
-    """Persist a feedback signal ('up', 'down', 'never_company', 'never_job')."""
+    """Persist feedback; for 'never_company', append the job's company to preferences."""
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -500,6 +500,29 @@ def record_feedback(
         row = cur.fetchone()
         assert row is not None
         feedback_id = int(row[0])
+
+        if signal == "never_company":
+            cur.execute("SELECT company FROM jobs WHERE id = %s;", (job_id,))
+            job_row = cur.fetchone()
+            if job_row and job_row[0]:
+                company = str(job_row[0]).strip()
+                cur.execute(
+                    """
+                    INSERT INTO preferences (resume_id, never_companies, updated_at)
+                    VALUES (%s, ARRAY[%s]::text[], now())
+                    ON CONFLICT (resume_id) DO UPDATE SET
+                        never_companies = CASE
+                            WHEN EXISTS (
+                                SELECT 1 FROM unnest(preferences.never_companies) AS c
+                                WHERE LOWER(c) = LOWER(%s)
+                            )
+                            THEN preferences.never_companies
+                            ELSE array_append(preferences.never_companies, %s)
+                        END,
+                        updated_at = now();
+                    """,
+                    (resume_id, company, company, company),
+                )
     conn.commit()
     return feedback_id
 
