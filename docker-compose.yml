@@ -16,5 +16,19 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    container_name: resume-matcher-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://matcher:matcher@db:5432/matcher
+
 volumes:
   pgdata:

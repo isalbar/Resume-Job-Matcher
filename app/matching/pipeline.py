@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
+import time
 from typing import TYPE_CHECKING
 
 from app.config import Settings, get_settings
@@ -20,6 +22,8 @@ from app.resume.profile import resume_embedding_text
 
 if TYPE_CHECKING:
     import psycopg
+
+logger = logging.getLogger(__name__)
 
 
 def match(
@@ -55,7 +59,10 @@ def match(
     up_sets, down_sets = get_feedback_skill_sets(conn, resume_id)
     feedback = FeedbackSignals(up_skill_sets=up_sets, down_skill_sets=down_sets)
 
+    rank_start = time.perf_counter()
     ranked = rank_candidates(profile, candidates, weights=active_weights, feedback=feedback)
+    rank_ms = (time.perf_counter() - rank_start) * 1000.0
+    logger.info("Ranked %d candidate(s) in %.1f ms", len(ranked), rank_ms)
 
     if use_llm_rerank:
         active_provider = provider
@@ -66,6 +73,7 @@ def match(
 
     top_matches = ranked[:20]
     if explain:
+        explain_start = time.perf_counter()
         top_matches = explain_matches(
             conn,
             top_matches,
@@ -75,6 +83,8 @@ def match(
             provider=provider,
             settings=cfg,
         )
+        explain_ms = (time.perf_counter() - explain_start) * 1000.0
+        logger.info("Explained top %d match(es) in %.1f ms", len(top_matches), explain_ms)
     return top_matches
 
 
