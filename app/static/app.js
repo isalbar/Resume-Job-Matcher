@@ -120,6 +120,46 @@ async function sendFeedback(jobId, signal) {
   }
 }
 
+function renderEvidenceMap(evidenceMap) {
+  const container = el("modal-evidence");
+  container.innerHTML = "";
+  const reqs = evidenceMap.requirements || [];
+  if (!reqs.length) return;
+
+  const heading = document.createElement("h4");
+  heading.textContent = "Evidence Map";
+  heading.style.margin = "0.5rem 0";
+  container.appendChild(heading);
+
+  reqs.forEach((item) => {
+    const box = document.createElement("div");
+    box.className = "evidence-item";
+
+    const head = document.createElement("div");
+    head.className = "evidence-head";
+    const reqText = document.createElement("span");
+    reqText.textContent = item.requirement;
+    const badge = document.createElement("span");
+    badge.className = `status-badge status-${item.status}`;
+    badge.textContent = item.status.replace("_", " ");
+    head.append(reqText, badge);
+    box.appendChild(head);
+
+    if (item.resume_quote) {
+      const q = document.createElement("div");
+      q.className = "evidence-quote";
+      q.textContent = `Resume: "${item.resume_quote}"`;
+      box.appendChild(q);
+    } else {
+      const miss = document.createElement("div");
+      miss.className = "muted";
+      miss.textContent = item.rationale || "No supporting passage found in resume.";
+      box.appendChild(miss);
+    }
+    container.appendChild(box);
+  });
+}
+
 async function openJobModal(jobId) {
   try {
     const res = await fetch(`/api/jobs/${jobId}`);
@@ -128,6 +168,8 @@ async function openJobModal(jobId) {
     el("modal-title").textContent = `${job.title} — ${job.company}`;
     el("modal-meta").textContent = `${job.location || "Remote"} · ${job.seniority}`;
     el("modal-description").textContent = job.description || "";
+    const evContainer = el("modal-evidence");
+    evContainer.innerHTML = "";
     const link = el("modal-link");
     if (job.url) {
       link.href = job.url;
@@ -136,6 +178,16 @@ async function openJobModal(jobId) {
       link.classList.add("hidden");
     }
     el("job-modal").showModal();
+
+    if (state.resumeId) {
+      evContainer.innerHTML = '<p class="muted">Mapping requirements to resume evidence…</p>';
+      const evRes = await fetch(`/api/resumes/${state.resumeId}/jobs/${jobId}/evidence`);
+      if (evRes.ok) {
+        renderEvidenceMap(await evRes.json());
+      } else {
+        evContainer.innerHTML = "";
+      }
+    }
   } catch (err) {
     showError(err.message);
   }
@@ -226,6 +278,12 @@ function renderMatches(matches) {
 
     const fbRow = document.createElement("div");
     fbRow.className = "feedback-row";
+    const evBtn = document.createElement("button");
+    evBtn.type = "button";
+    evBtn.className = "btn btn-secondary";
+    evBtn.textContent = "Evidence Map";
+    evBtn.addEventListener("click", () => openJobModal(m.job.id));
+    fbRow.appendChild(evBtn);
     [
       ["👍 Good match", "up"],
       ["👎 Weak match", "down"],

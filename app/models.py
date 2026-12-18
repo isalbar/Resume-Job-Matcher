@@ -105,3 +105,27 @@ class PreferenceUpdate(BaseModel):
     add_never_companies: list[str] = Field(default_factory=list)
     min_seniority: Seniority | None = None
     max_seniority: Seniority | None = None
+
+
+EvidenceStatus = Literal["supported", "partially_supported", "unverified"]
+
+
+class RequirementEvidence(BaseModel):
+    """Single job requirement linked to an exact resume passage (or marked unverified)."""
+
+    requirement: str
+    status: EvidenceStatus
+    resume_quote: str | None = None
+    job_quote: str | None = None
+    skills: list[str] = Field(default_factory=list)
+    rationale: str = ""
+
+
+class EvidenceMap(BaseModel):
+    """Structured mapping of job requirements to grounded resume evidence."""
+
+    job_id: int
+    resume_hash: str = ""
+    requirements: list[RequirementEvidence] = Field(default_factory=list)
+    grounded: bool = True
+    fallback: bool = False

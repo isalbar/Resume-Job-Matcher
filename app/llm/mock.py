@@ -61,4 +61,10 @@ class MockProvider:
                 "min_seniority": "junior",
                 "max_seniority": None,
             }
+        if schema.__name__ == "EvidenceMap":
+            return {
+                "job_id": 1,
+                "resume_hash": "",
+                "requirements": [],
+            }
         return {}

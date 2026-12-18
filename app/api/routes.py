@@ -10,9 +10,10 @@ from app.config import get_settings
 from app.db import get_conn
 from app.llm.base import LLMProvider
 from app.llm.gemini import GeminiProvider
+from app.matching.evidence import build_evidence_map
 from app.matching.pipeline import match
 from app.matching.preferences import merge_preferences, parse_preference_update
-from app.models import Job, Match, Preferences, ResumeProfile
+from app.models import EvidenceMap, Job, Match, Preferences, ResumeProfile
 from app.nlp.embeddings import embed
 from app.repository import (
     get_job_by_id,
@@ -248,3 +249,32 @@ def get_job(
     if job is None:
         raise HTTPException(status_code=404, detail=f"Job {job_id} not found.")
     return job
+
+
+@router.get(
+    "/api/resumes/{resume_id}/jobs/{job_id}/evidence",
+    response_model=EvidenceMap,
+)
+def get_evidence_map(
+    resume_id: int,
+    job_id: int,
+    conn: DbConn,
+    provider: ProviderDep,
+) -> EvidenceMap:
+    """Map a job's requirements to exact resume passages (supported / partial / unverified)."""
+    resume_data = get_resume_data(conn, resume_id)
+    if resume_data is None:
+        raise HTTPException(status_code=404, detail=f"Resume {resume_id} not found.")
+    job = get_job_by_id(conn, job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"Job {job_id} not found.")
+
+    raw_text, resume_hash, profile, _, _ = resume_data
+    return build_evidence_map(
+        conn,
+        job=job,
+        profile=profile,
+        resume_text=raw_text,
+        resume_hash=resume_hash,
+        provider=provider,
+    )

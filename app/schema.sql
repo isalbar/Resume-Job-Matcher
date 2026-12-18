@@ -63,3 +63,12 @@ CREATE TABLE IF NOT EXISTS explanations (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (resume_hash, job_id, prompt_version)
 );
+
+CREATE TABLE IF NOT EXISTS evidence_maps (
+    resume_hash     TEXT NOT NULL,
+    job_id          BIGINT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    prompt_version  TEXT NOT NULL,
+    evidence        JSONB NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (resume_hash, job_id, prompt_version)
+);

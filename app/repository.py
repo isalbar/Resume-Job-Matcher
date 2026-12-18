@@ -6,7 +6,14 @@ import json
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
-from app.models import Explanation, Job, Preferences, ResumeProfile, Seniority
+from app.models import (
+    EvidenceMap,
+    Explanation,
+    Job,
+    Preferences,
+    ResumeProfile,
+    Seniority,
+)
 from app.resume.profile import resume_content_hash
 
 if TYPE_CHECKING:
@@ -558,4 +565,48 @@ def get_job_by_id(conn: psycopg.Connection, job_id: int) -> Job | None:
         posted_at=row[11],
         content_hash=str(row[12]),
     )
+
+
+def get_cached_evidence_map(
+    conn: psycopg.Connection,
+    resume_hash: str,
+    job_id: int,
+    prompt_version: str,
+) -> EvidenceMap | None:
+    """Load a cached EvidenceMap by (resume_hash, job_id, prompt_version)."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT evidence
+            FROM evidence_maps
+            WHERE resume_hash = %s AND job_id = %s AND prompt_version = %s;
+            """,
+            (resume_hash, job_id, prompt_version),
+        )
+        row = cur.fetchone()
+    if row is None:
+        return None
+    return EvidenceMap.model_validate(row[0])
+
+
+def save_cached_evidence_map(
+    conn: psycopg.Connection,
+    resume_hash: str,
+    job_id: int,
+    prompt_version: str,
+    evidence_map: EvidenceMap,
+) -> None:
+    """Persist an EvidenceMap in the evidence_maps cache table."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO evidence_maps (resume_hash, job_id, prompt_version, evidence)
+            VALUES (%s, %s, %s, %s::jsonb)
+            ON CONFLICT (resume_hash, job_id, prompt_version) DO UPDATE SET
+                evidence = EXCLUDED.evidence,
+                created_at = now();
+            """,
+            (resume_hash, job_id, prompt_version, json.dumps(evidence_map.model_dump())),
+        )
+    conn.commit()
 

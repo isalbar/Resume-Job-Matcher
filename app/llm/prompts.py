@@ -75,3 +75,31 @@ User note:
 {note}
 \"\"\"
 """
+
+EVIDENCE_MAP_VERSION = "v1"
+
+EVIDENCE_MAP_V1 = """You are mapping a job posting's key requirements to exact passages in a
+candidate's resume.
+
+Strict rules:
+- Extract 4 to 8 concrete requirements from the job posting.
+- For each requirement, classify status as:
+  - "supported": clearly backed by an exact quote from the resume.
+  - "partially_supported": related or partial evidence exists in an exact resume quote.
+  - "unverified": no supporting evidence exists in the resume (set resume_quote to null).
+- Every non-null resume_quote MUST be an exact short quote (<= 25 words) copied verbatim from
+  the resume text.
+- Every non-null job_quote MUST be an exact short quote (<= 25 words) copied verbatim from
+  the job text.
+- Return valid JSON matching EvidenceMap (job_id={job_id}, resume_hash="{resume_hash}").
+
+Resume text:
+\"\"\"
+{resume_text}
+\"\"\"
+
+Job posting ({title} at {company}):
+\"\"\"
+{job_text}
+\"\"\"
+"""
