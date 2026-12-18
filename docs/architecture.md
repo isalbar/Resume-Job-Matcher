@@ -31,6 +31,10 @@ Module-by-module overview of **Resume–Job Matcher**.
 - `app/matching/retrieve.py`: Timed wrapper around `repository.search_jobs`.
 - `app/matching/rank.py`: Hybrid weighted scorer (`semantic`, `skills`, `seniority`, `recency`), `+0.05`/`-0.05` feedback boost, and optional `llm_rerank`.
 - `app/matching/explain.py`: Grounding verifier (`is_grounded`, `verify_grounding`), template fallback, DB cache lookup/store, and 5-worker `ThreadPoolExecutor` concurrency.
+- `app/matching/evidence.py`: Requirement-to-resume passage mapper (`supported`, `partially_supported`, `unverified`) with quote verification, fallback, and `evidence_maps` caching.
+- `app/matching/simulator.py`: Ephemeral in-memory career simulator computing before/after `ScoreBreakdown` deltas via `rank_candidates` without mutating real resume data.
+- `app/matching/planner.py`: Portfolio project recommender targeting `unverified` requirements with deliverables, effort estimates, and deterministic domain templates.
+- `app/matching/coach.py`: Grounded interview question generator (`evidence_deep_dive` / `gap_probe`) and structured answer evaluator with rubric/STAR fallback.
 - `app/matching/preferences.py`: Natural-language `PreferenceUpdate` parser and deduplicating merger.
 - `app/matching/pipeline.py`: End-to-end `match()` orchestrator and CLI table printer.
 - `app/matching/metrics.py`: Pure `precision_at_k`, `recall_at_k`, `ndcg_at_k`, and `mrr` functions.
@@ -45,3 +49,5 @@ Module-by-module overview of **Resume–Job Matcher**.
 - `eval/personas/`: 5 synthetic `.txt` resumes.
 - `eval/label_tool.py`: Interactive terminal relevance labeller writing `eval/labels.json`.
 - `eval/run_eval.py`: Evaluates Configs A, B, and C against `eval/labels.json` and writes `eval/results.md`.
+- `eval/copilot_eval.py`: Measures Career Copilot evidence/explanation grounding rates and per-stage p50/p95 latencies (`eval/copilot_results.md`).
+- `eval/demo.py`: Reproducible end-to-end CLI demo covering ranking, evidence mapping, simulation, project planning, and interview coaching.

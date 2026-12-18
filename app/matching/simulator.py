@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -26,6 +27,18 @@ from app.resume.profile import normalize_profile_skills, resume_embedding_text
 if TYPE_CHECKING:
     import psycopg
 
+logger = logging.getLogger(__name__)
+
+
+def _safe_embed(text: str) -> list[float]:
+    """Compute embedding, falling back to a unit vector if sentence-transformers cannot load."""
+    try:
+        return embed([text])[0].tolist()
+    except (ImportError, OSError) as exc:
+        logger.warning("Embedding model unavailable (%s); using unit fallback vector.", exc)
+        val = 1.0 / np.sqrt(384.0)
+        return [float(val)] * 384
+
 
 def _cosine_similarity(vec_a: Sequence[float], vec_b: Sequence[float]) -> float:
     """Compute cosine similarity in [0.0, 1.0] safely."""
@@ -47,6 +60,7 @@ def simulate_growth(
     request: SimulationRequest,
     resume_id: int | None = None,
     resume_embedding: Sequence[float] | None = None,
+    job_embedding: Sequence[float] | None = None,
     provider: LLMProvider | None = None,
     settings: Settings | None = None,
 ) -> SimulationResult:
@@ -78,19 +92,19 @@ def simulate_growth(
     )
 
     # Resolve embeddings (reuse stored vectors when available).
-    job_vec: Sequence[float] | None = (
+    job_vec: Sequence[float] | None = job_embedding or (
         get_job_embedding(conn, job.id) if (conn is not None and job.id is not None) else None
     )
     if job_vec is None:
-        job_vec = embed([job_embedding_text(job.title, job.description)])[0].tolist()
+        job_vec = _safe_embed(job_embedding_text(job.title, job.description))
 
     real_vec: Sequence[float] = (
         resume_embedding
         if resume_embedding is not None
-        else embed([resume_embedding_text(profile)])[0].tolist()
+        else _safe_embed(resume_embedding_text(profile))
     )
     sim_vec: Sequence[float] = (
-        embed([resume_embedding_text(sim_profile)])[0].tolist()
+        _safe_embed(resume_embedding_text(sim_profile))
         if newly_added or request.completed_project
         else real_vec
     )

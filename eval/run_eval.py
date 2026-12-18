@@ -13,6 +13,7 @@ from app.matching.rank import RankingWeights
 from app.nlp.embeddings import embed
 from app.repository import save_resume
 from app.resume.profile import build_profile, resume_embedding_text
+from eval.copilot_eval import run_copilot_eval
 
 EVAL_DIR = Path(__file__).resolve().parent
 PERSONAS_DIR = EVAL_DIR / "personas"
@@ -136,8 +137,10 @@ def run_evaluation(
         )
 
     report = format_results_markdown(summary_rows, total_labelled=total_labelled)
-    results_path.write_text(report, encoding="utf-8")
-    return report
+    copilot_section = run_copilot_eval(output_path=None)
+    full_report = report + "\n" + copilot_section
+    results_path.write_text(full_report, encoding="utf-8")
+    return full_report
 
 
 def main() -> int:

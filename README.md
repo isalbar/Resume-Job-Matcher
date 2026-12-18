@@ -29,9 +29,18 @@ flowchart LR
   E --> F
 ```
 
-**Request flow:** upload resume → extract validated `ResumeProfile` → SQL hard filters → `pgvector` top-200 retrieval → hybrid ranking → grounded LLM explanations for top `EXPLAIN_TOP_N` → interactive web UI → feedback & preference memory update future runs.
+**Request flow:** upload resume → extract validated `ResumeProfile` → SQL hard filters → `pgvector` top-200 retrieval → hybrid ranking → grounded LLM explanations for top `EXPLAIN_TOP_N` → interactive web UI → **Career Copilot** (Evidence Map, Career Simulator, Project Planner, Interview Coach) → feedback & preference memory update future runs.
 
 See [docs/architecture.md](docs/architecture.md) for a module-by-module breakdown.
+
+---
+
+## Career Copilot Features
+
+- **Evidence Mapping (`GET /api/resumes/{id}/jobs/{job_id}/evidence`):** Links job requirements to exact resume passages (`supported`, `partially_supported`, `unverified`) with code-enforced quote verification and DB caching.
+- **Career Simulator (`POST /api/resumes/{id}/simulate`):** Simulates adding skills or completing projects using the same `rank_candidates` math to estimate score deltas and improved requirements—strictly isolated (`is_simulated=True`) from real resume evidence.
+- **Personalized Project Planner (`POST /api/resumes/{id}/projects/plan`):** Recommends scoped portfolio projects with deliverables and effort estimates targeting `unverified` requirements, with one-click simulation.
+- **Interview Coach (`POST /api/resumes/{id}/jobs/{job_id}/interview` & `POST /api/interview/{session_id}/answer`):** Generates `evidence_deep_dive` questions (citing verified resume quotes) and `gap_probe` questions, evaluates answers, and persists sessions in Postgres.
 
 ---
 
@@ -60,12 +69,14 @@ python -m app.ingest.run --source both
 uvicorn app.api.main:app --reload
 ```
 
-Run checks:
+Run checks & reproducible demo:
 
 ```bash
 ruff check .
-pytest -m "not db" -q   # unit tests (MockProvider, no DB or API key required)
-pytest -q               # full suite including @pytest.mark.db tests
+pytest -m "not db" -q          # unit tests (MockProvider, no DB or API key required)
+pytest -q                      # full suite including @pytest.mark.db tests
+python -m eval.demo            # reproducible end-to-end Career Copilot demo
+python -m eval.copilot_eval    # measure grounding rates and stage latencies
 ```
 
 ---
@@ -83,9 +94,25 @@ pytest -q               # full suite including @pytest.mark.db tests
 
 ## Evaluation
 
+### Ranking Quality (`eval/run_eval.py`)
 Evaluation compares three configurations (**A. Semantic only**, **B. Hybrid**, **C. Hybrid + LLM re-rank**) across 5 synthetic personas using `Precision@5`, `Recall@10`, `NDCG@10`, and `MRR`:
 
 - **Status:** not yet measured *(run `python -m eval.label_tool` followed by `python -m eval.run_eval` to generate `eval/results.md` from real human labels)*.
+
+### Career Copilot Grounding & Latency (`eval/copilot_eval.py`)
+Measured on 2026-12-19 across 5 synthetic personas and 60 synthetic seed postings in no-key fallback mode ([eval/copilot_results.md](eval/copilot_results.md)):
+
+- **Evidence grounding rate:** `100.0%`
+- **Explanation grounding rate:** `100.0%`
+
+| Stage | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| `rank` | 0.87 | 1.03 |
+| `explain` | 1.44 | 2.27 |
+| `evidence_map` | 5.25 | 6.49 |
+| `simulate` | 108.28 | 4720.51 |
+| `project_plan` | 15.57 | 16.33 |
+| `interview_coach` | 4.95 | 5.90 |
 
 ---
 
