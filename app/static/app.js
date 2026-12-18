@@ -72,6 +72,7 @@ function renderPreferences(prefs) {
 function renderProfile(profile) {
   el("profile-section").classList.remove("hidden");
   el("prefs-section").classList.remove("hidden");
+  el("planner-section").classList.remove("hidden");
   el("profile-headline").textContent = profile.headline || "Candidate";
   el("profile-seniority").textContent = profile.seniority || "unknown";
   state.skills = [...(profile.skills || [])];
@@ -473,6 +474,87 @@ el("nl-pref-btn").addEventListener("click", async () => {
     }
   } catch (err) {
     el("prefs-status").textContent = "";
+    showError(err.message);
+  }
+});
+
+function renderProjectPlan(plan) {
+  const out = el("planner-output");
+  out.innerHTML = "";
+  const projects = plan.projects || [];
+  if (!projects.length) {
+    out.innerHTML = '<p class="muted">No unverified skill gaps detected for your top matches.</p>';
+    return;
+  }
+
+  projects.forEach((proj) => {
+    const card = document.createElement("article");
+    card.className = "project-card";
+
+    const head = document.createElement("div");
+    head.className = "match-top";
+    const title = document.createElement("h3");
+    title.className = "match-title";
+    title.textContent = proj.title;
+    const effort = document.createElement("span");
+    effort.className = "effort-badge";
+    effort.textContent = proj.estimated_effort;
+    head.append(title, effort);
+
+    const summary = document.createElement("p");
+    summary.textContent = proj.summary;
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    (proj.target_skills || []).forEach((s) => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = s;
+      chips.appendChild(c);
+    });
+
+    const deliv = document.createElement("ul");
+    deliv.className = "reasons-list";
+    (proj.deliverables || []).forEach((d) => {
+      const li = document.createElement("li");
+      li.textContent = d;
+      deliv.appendChild(li);
+    });
+
+    card.append(head, summary, chips, deliv);
+
+    if (proj.target_job_ids && proj.target_job_ids.length) {
+      const simBtn = document.createElement("button");
+      simBtn.type = "button";
+      simBtn.className = "btn btn-secondary";
+      simBtn.textContent = "Simulate this project";
+      simBtn.addEventListener("click", async () => {
+        await openJobModal(proj.target_job_ids[0], proj.target_skills || []);
+        el("sim-project-input").value = proj.title;
+        await runSimulation(proj.target_job_ids[0], proj.target_skills || [], proj.title);
+      });
+      card.appendChild(simBtn);
+    }
+
+    out.appendChild(card);
+  });
+}
+
+el("generate-plan-btn").addEventListener("click", async () => {
+  if (!state.resumeId) return;
+  showError("");
+  const out = el("planner-output");
+  out.innerHTML = '<p class="muted">Building personalized project plan…</p>';
+  try {
+    const res = await fetch(`/api/resumes/${state.resumeId}/projects/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    if (!res.ok) throw new Error("Failed to generate project plan");
+    renderProjectPlan(await res.json());
+  } catch (err) {
+    out.innerHTML = "";
     showError(err.message);
   }
 });

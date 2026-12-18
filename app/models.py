@@ -159,3 +159,30 @@ class SimulationResult(BaseModel):
     simulated_skills: list[str] = Field(default_factory=list)
     explanation: str = ""
     is_simulated: bool = True
+
+
+class ProjectPlanRequest(BaseModel):
+    """Optional target job_id for generating a personalized project plan."""
+
+    job_id: int | None = None
+
+
+class PortfolioProject(BaseModel):
+    """Recommended portfolio project addressing unverified job requirements."""
+
+    title: str
+    summary: str
+    target_skills: list[str] = Field(default_factory=list)
+    addresses_requirements: list[str] = Field(default_factory=list)
+    target_job_ids: list[int] = Field(default_factory=list)
+    deliverables: list[str] = Field(default_factory=list)
+    estimated_effort: str = "1-2 weeks"
+    fallback: bool = False
+
+
+class ProjectPlan(BaseModel):
+    """Personalized portfolio project plan grounded in unverified skills/requirements."""
+
+    resume_id: int
+    unverified_skills: list[str] = Field(default_factory=list)
+    projects: list[PortfolioProject] = Field(default_factory=list)

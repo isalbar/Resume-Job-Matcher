@@ -12,6 +12,7 @@ from app.llm.base import LLMProvider
 from app.llm.gemini import GeminiProvider
 from app.matching.evidence import build_evidence_map
 from app.matching.pipeline import match
+from app.matching.planner import build_project_plan
 from app.matching.preferences import merge_preferences, parse_preference_update
 from app.matching.simulator import simulate_growth
 from app.models import (
@@ -19,6 +20,8 @@ from app.models import (
     Job,
     Match,
     Preferences,
+    ProjectPlan,
+    ProjectPlanRequest,
     ResumeProfile,
     SimulationRequest,
     SimulationResult,
@@ -314,5 +317,38 @@ def post_simulate(
         request=payload,
         resume_id=resume_id,
         resume_embedding=embedding,
+        provider=provider,
+    )
+
+
+@router.post("/api/resumes/{resume_id}/projects/plan", response_model=ProjectPlan)
+def post_project_plan(
+    resume_id: int,
+    conn: DbConn,
+    provider: ProviderDep,
+    payload: ProjectPlanRequest | None = None,
+) -> ProjectPlan:
+    """Recommend portfolio projects grounded in unverified skills and requirements."""
+    resume_data = get_resume_data(conn, resume_id)
+    if resume_data is None:
+        raise HTTPException(status_code=404, detail=f"Resume {resume_id} not found.")
+    raw_text, resume_hash, profile, _, _ = resume_data
+
+    target_jobs: list[Job]
+    if payload is not None and payload.job_id is not None:
+        job = get_job_by_id(conn, payload.job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail=f"Job {payload.job_id} not found.")
+        target_jobs = [job]
+    else:
+        target_jobs = [m.job for m in match(conn, resume_id, explain=False)[:5]]
+
+    return build_project_plan(
+        conn,
+        resume_id=resume_id,
+        jobs=target_jobs,
+        profile=profile,
+        resume_text=raw_text,
+        resume_hash=resume_hash,
         provider=provider,
     )

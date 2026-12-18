@@ -67,4 +67,10 @@ class MockProvider:
                 "resume_hash": "",
                 "requirements": [],
             }
+        if schema.__name__ == "ProjectPlan":
+            return {
+                "resume_id": 1,
+                "unverified_skills": [],
+                "projects": [],
+            }
         return {}

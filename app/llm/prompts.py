@@ -103,3 +103,21 @@ Job posting ({title} at {company}):
 {job_text}
 \"\"\"
 """
+
+PROJECT_PLAN_VERSION = "v1"
+
+PROJECT_PLAN_V1 = """You are a career coach recommending 2 to 3 practical portfolio projects.
+
+Strict rules:
+- Focus ONLY on the candidate's unverified skills and requirements listed below.
+- Each project MUST include: title, summary, target_skills (canonical lowercase),
+  addresses_requirements (exact requirement strings from the list), target_job_ids,
+  deliverables (3-4 concrete artifacts), and estimated_effort (e.g. "1-2 weeks").
+- Return valid JSON matching ProjectPlan (resume_id={resume_id}).
+
+Candidate headline: {headline}
+Existing skills: {existing_skills}
+Unverified skills: {unverified_skills}
+Unverified requirements:
+{requirements_block}
+"""
