@@ -186,3 +186,51 @@ class ProjectPlan(BaseModel):
     resume_id: int
     unverified_skills: list[str] = Field(default_factory=list)
     projects: list[PortfolioProject] = Field(default_factory=list)
+
+
+InterviewFocus = Literal["evidence_deep_dive", "gap_probe"]
+
+
+class InterviewQuestion(BaseModel):
+    """Practice question grounded in a job requirement and optional verified resume quote."""
+
+    id: str
+    question: str
+    focus_type: InterviewFocus
+    job_requirement: str
+    resume_quote: str | None = None
+    rubric_points: list[str] = Field(default_factory=list)
+
+
+class InterviewQuestionSet(BaseModel):
+    """Structured LLM output for a set of interview practice questions."""
+
+    questions: list[InterviewQuestion] = Field(default_factory=list)
+
+
+class AnswerRequest(BaseModel):
+    """User answer submission for an interview practice question."""
+
+    question_id: str
+    answer_text: str = Field(min_length=1, max_length=5000)
+
+
+class AnswerFeedback(BaseModel):
+    """Structured feedback evaluating a candidate's interview answer."""
+
+    question_id: str
+    score: int = Field(ge=0, le=100)
+    strengths: list[str] = Field(default_factory=list)
+    missing_points: list[str] = Field(default_factory=list)
+    suggested_improvement: str = ""
+    fallback: bool = False
+
+
+class InterviewSession(BaseModel):
+    """Persisted interview practice session for a (resume, job) pair."""
+
+    session_id: int
+    resume_id: int
+    job_id: int
+    questions: list[InterviewQuestion] = Field(default_factory=list)
+    answers: list[AnswerFeedback] = Field(default_factory=list)

@@ -393,3 +393,30 @@ input[type="file"] {
   color: #1e40af;
   white-space: nowrap;
 }
+
+.coach-panel {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.coach-q-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.65rem 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.coach-q-card textarea {
+  width: 100%;
+  min-height: 68px;
+  margin: 0.45rem 0;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+}

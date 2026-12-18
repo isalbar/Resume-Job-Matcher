@@ -7,8 +7,11 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 from app.models import (
+    AnswerFeedback,
     EvidenceMap,
     Explanation,
+    InterviewQuestion,
+    InterviewSession,
     Job,
     Preferences,
     ResumeProfile,
@@ -619,4 +622,85 @@ def get_job_embedding(conn: psycopg.Connection, job_id: int) -> list[float] | No
     if row is None or not row[0]:
         return None
     return json.loads(row[0])
+
+
+def create_interview_session(
+    conn: psycopg.Connection,
+    resume_id: int,
+    job_id: int,
+    questions: Sequence[InterviewQuestion],
+) -> InterviewSession:
+    """Persist a new InterviewSession and return it."""
+    q_json = json.dumps([q.model_dump() for q in questions])
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO interview_sessions (resume_id, job_id, questions, answers)
+            VALUES (%s, %s, %s::jsonb, '[]'::jsonb)
+            RETURNING id;
+            """,
+            (resume_id, job_id, q_json),
+        )
+        row = cur.fetchone()
+        assert row is not None
+        session_id = int(row[0])
+    conn.commit()
+    return InterviewSession(
+        session_id=session_id,
+        resume_id=resume_id,
+        job_id=job_id,
+        questions=list(questions),
+        answers=[],
+    )
+
+
+def get_interview_session(
+    conn: psycopg.Connection,
+    session_id: int,
+) -> InterviewSession | None:
+    """Load an InterviewSession by id."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT id, resume_id, job_id, questions, answers
+            FROM interview_sessions
+            WHERE id = %s;
+            """,
+            (session_id,),
+        )
+        row = cur.fetchone()
+    if row is None:
+        return None
+    return InterviewSession(
+        session_id=int(row[0]),
+        resume_id=int(row[1]),
+        job_id=int(row[2]),
+        questions=[InterviewQuestion.model_validate(q) for q in (row[3] or [])],
+        answers=[AnswerFeedback.model_validate(a) for a in (row[4] or [])],
+    )
+
+
+def append_interview_answer(
+    conn: psycopg.Connection,
+    session_id: int,
+    feedback: AnswerFeedback,
+) -> InterviewSession | None:
+    """Append an AnswerFeedback entry to an existing interview session."""
+    session = get_interview_session(conn, session_id)
+    if session is None:
+        return None
+    updated_answers = [
+        a for a in session.answers if a.question_id != feedback.question_id
+    ] + [feedback]
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE interview_sessions
+            SET answers = %s::jsonb
+            WHERE id = %s;
+            """,
+            (json.dumps([a.model_dump() for a in updated_answers]), session_id),
+        )
+    conn.commit()
+    return session.model_copy(update={"answers": updated_answers})
 

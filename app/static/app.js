@@ -1,6 +1,7 @@
 const state = {
   resumeId: null,
   currentJobId: null,
+  interviewSessionId: null,
   skills: [],
 };
 
@@ -227,6 +228,8 @@ async function openJobModal(jobId, prefillSkills = []) {
     el("sim-skills-input").value = prefillSkills.join(", ");
     el("sim-project-input").value = "";
     el("sim-output").innerHTML = "";
+    el("coach-questions").innerHTML = "";
+    state.interviewSessionId = null;
     const evContainer = el("modal-evidence");
     evContainer.innerHTML = "";
     const link = el("modal-link");
@@ -449,6 +452,107 @@ el("sim-run-btn").addEventListener("click", () => {
   const skills = parseCsv(el("sim-skills-input").value);
   const project = el("sim-project-input").value.trim();
   runSimulation(state.currentJobId, skills, project);
+});
+
+function renderCoachFeedback(container, fb) {
+  container.innerHTML = "";
+  const score = document.createElement("p");
+  score.innerHTML = `<strong>Score: ${fb.score}/100</strong>`;
+  container.appendChild(score);
+
+  if (fb.strengths && fb.strengths.length) {
+    const s = document.createElement("p");
+    s.className = "muted";
+    s.textContent = "Strengths: " + fb.strengths.join(" ");
+    container.appendChild(s);
+  }
+  if (fb.missing_points && fb.missing_points.length) {
+    const m = document.createElement("p");
+    m.className = "muted";
+    m.textContent = "Improve: " + fb.missing_points.join(" ");
+    container.appendChild(m);
+  }
+  if (fb.suggested_improvement) {
+    const tip = document.createElement("p");
+    tip.textContent = "Tip: " + fb.suggested_improvement;
+    container.appendChild(tip);
+  }
+}
+
+function renderInterviewSession(session) {
+  state.interviewSessionId = session.session_id;
+  const wrap = el("coach-questions");
+  wrap.innerHTML = "";
+  (session.questions || []).forEach((q) => {
+    const card = document.createElement("div");
+    card.className = "coach-q-card";
+
+    const head = document.createElement("div");
+    head.className = "evidence-head";
+    const label = document.createElement("span");
+    label.textContent = q.question;
+    const tag = document.createElement("span");
+    tag.className = `status-badge ${
+      q.focus_type === "evidence_deep_dive" ? "status-supported" : "status-unverified"
+    }`;
+    tag.textContent = q.focus_type === "evidence_deep_dive" ? "Resume Evidence" : "Gap Probe";
+    head.append(label, tag);
+    card.appendChild(head);
+
+    if (q.resume_quote) {
+      const quote = document.createElement("div");
+      quote.className = "evidence-quote";
+      quote.textContent = `Resume: "${q.resume_quote}"`;
+      card.appendChild(quote);
+    }
+
+    const ta = document.createElement("textarea");
+    ta.placeholder = "Draft your answer (include Situation, Action, and measurable Result)…";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-secondary";
+    btn.textContent = "Evaluate Answer";
+    const fbBox = document.createElement("div");
+    fbBox.className = "sim-output";
+
+    btn.addEventListener("click", async () => {
+      const answerText = ta.value.trim();
+      if (!answerText || !state.interviewSessionId) return;
+      fbBox.innerHTML = '<p class="muted">Evaluating answer…</p>';
+      try {
+        const res = await fetch(`/api/interview/${state.interviewSessionId}/answer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question_id: q.id, answer_text: answerText }),
+        });
+        if (!res.ok) throw new Error("Failed to evaluate answer");
+        renderCoachFeedback(fbBox, await res.json());
+      } catch (err) {
+        fbBox.innerHTML = "";
+        showError(err.message);
+      }
+    });
+
+    card.append(ta, btn, fbBox);
+    wrap.appendChild(card);
+  });
+}
+
+el("coach-start-btn").addEventListener("click", async () => {
+  if (!state.resumeId || !state.currentJobId) return;
+  const wrap = el("coach-questions");
+  wrap.innerHTML = '<p class="muted">Generating grounded practice questions…</p>';
+  try {
+    const res = await fetch(
+      `/api/resumes/${state.resumeId}/jobs/${state.currentJobId}/interview`,
+      { method: "POST" }
+    );
+    if (!res.ok) throw new Error("Failed to generate interview questions");
+    renderInterviewSession(await res.json());
+  } catch (err) {
+    wrap.innerHTML = "";
+    showError(err.message);
+  }
 });
 
 el("nl-pref-btn").addEventListener("click", async () => {

@@ -10,13 +10,17 @@ from app.config import get_settings
 from app.db import get_conn
 from app.llm.base import LLMProvider
 from app.llm.gemini import GeminiProvider
+from app.matching.coach import evaluate_answer, generate_questions
 from app.matching.evidence import build_evidence_map
 from app.matching.pipeline import match
 from app.matching.planner import build_project_plan
 from app.matching.preferences import merge_preferences, parse_preference_update
 from app.matching.simulator import simulate_growth
 from app.models import (
+    AnswerFeedback,
+    AnswerRequest,
     EvidenceMap,
+    InterviewSession,
     Job,
     Match,
     Preferences,
@@ -28,6 +32,9 @@ from app.models import (
 )
 from app.nlp.embeddings import embed
 from app.repository import (
+    append_interview_answer,
+    create_interview_session,
+    get_interview_session,
     get_job_by_id,
     get_resume_data,
     record_feedback,
@@ -352,3 +359,57 @@ def post_project_plan(
         resume_hash=resume_hash,
         provider=provider,
     )
+
+
+@router.post(
+    "/api/resumes/{resume_id}/jobs/{job_id}/interview",
+    response_model=InterviewSession,
+)
+def post_start_interview(
+    resume_id: int,
+    job_id: int,
+    conn: DbConn,
+    provider: ProviderDep,
+) -> InterviewSession:
+    """Generate grounded interview practice questions and persist an InterviewSession."""
+    resume_data = get_resume_data(conn, resume_id)
+    if resume_data is None:
+        raise HTTPException(status_code=404, detail=f"Resume {resume_id} not found.")
+    job = get_job_by_id(conn, job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"Job {job_id} not found.")
+
+    raw_text, resume_hash, profile, _, _ = resume_data
+    questions = generate_questions(
+        conn,
+        job=job,
+        profile=profile,
+        resume_text=raw_text,
+        resume_hash=resume_hash,
+        provider=provider,
+    )
+    return create_interview_session(conn, resume_id, job_id, questions)
+
+
+@router.post("/api/interview/{session_id}/answer", response_model=AnswerFeedback)
+def post_interview_answer(
+    session_id: int,
+    payload: AnswerRequest,
+    conn: DbConn,
+    provider: ProviderDep,
+) -> AnswerFeedback:
+    """Evaluate a candidate's answer for a question in an existing InterviewSession."""
+    session = get_interview_session(conn, session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail=f"Interview session {session_id} not found.")
+
+    question = next((q for q in session.questions if q.id == payload.question_id), None)
+    if question is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Question {payload.question_id} not found in session {session_id}.",
+        )
+
+    feedback = evaluate_answer(question, payload.answer_text, provider=provider)
+    append_interview_answer(conn, session_id, feedback)
+    return feedback

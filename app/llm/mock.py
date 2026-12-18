@@ -73,4 +73,14 @@ class MockProvider:
                 "unverified_skills": [],
                 "projects": [],
             }
+        if schema.__name__ == "InterviewQuestionSet":
+            return {"questions": []}
+        if schema.__name__ == "AnswerFeedback":
+            return {
+                "question_id": "q1",
+                "score": 78,
+                "strengths": ["Clear structure and relevant technical detail."],
+                "missing_points": [],
+                "suggested_improvement": "Add a concrete metric or latency/scale outcome.",
+            }
         return {}

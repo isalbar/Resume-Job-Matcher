@@ -121,3 +121,41 @@ Unverified skills: {unverified_skills}
 Unverified requirements:
 {requirements_block}
 """
+
+INTERVIEW_COACH_VERSION = "v1"
+
+INTERVIEW_QUESTIONS_V1 = """You are an interview coach creating 4 targeted practice questions.
+
+Strict rules:
+- Use "evidence_deep_dive" for supported requirements and include an exact short quote
+  from the resume as "resume_quote".
+- Use "gap_probe" for unverified requirements and set "resume_quote" to null.
+- Never invent experience not present in the resume.
+- Include 2-3 concise rubric_points per question.
+- Return valid JSON matching InterviewQuestionSet.
+
+Job: {title} at {company}
+Evidence map summary:
+{evidence_block}
+
+Resume text:
+\"\"\"
+{resume_text}
+\"\"\"
+"""
+
+INTERVIEW_FEEDBACK_V1 = """You are an interview coach evaluating a candidate's practice answer.
+
+Question: {question}
+Focus type: {focus_type}
+Job requirement: {job_requirement}
+Rubric points: {rubric_points}
+
+Candidate answer:
+\"\"\"
+{answer_text}
+\"\"\"
+
+Return valid JSON matching AnswerFeedback (question_id="{question_id}", score 0-100,
+strengths, missing_points, suggested_improvement).
+"""

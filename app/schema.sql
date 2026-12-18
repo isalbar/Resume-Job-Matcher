@@ -72,3 +72,12 @@ CREATE TABLE IF NOT EXISTS evidence_maps (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (resume_hash, job_id, prompt_version)
 );
+
+CREATE TABLE IF NOT EXISTS interview_sessions (
+    id              BIGSERIAL PRIMARY KEY,
+    resume_id       BIGINT NOT NULL REFERENCES resumes(id) ON DELETE CASCADE,
+    job_id          BIGINT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    questions       JSONB NOT NULL,
+    answers         JSONB NOT NULL DEFAULT '[]'::jsonb,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
