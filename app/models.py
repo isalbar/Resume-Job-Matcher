@@ -129,3 +129,33 @@ class EvidenceMap(BaseModel):
     requirements: list[RequirementEvidence] = Field(default_factory=list)
     grounded: bool = True
     fallback: bool = False
+
+
+class SimulationRequest(BaseModel):
+    """Input payload for simulating adding skills or completing a project."""
+
+    job_id: int
+    added_skills: list[str] = Field(default_factory=list)
+    completed_project: str | None = None
+
+
+class SimulatedRequirementDelta(BaseModel):
+    """Requirement status change under simulated skills/projects (kept separate from real)."""
+
+    requirement: str
+    before_status: EvidenceStatus
+    after_status: EvidenceStatus
+    is_simulated: bool = True
+
+
+class SimulationResult(BaseModel):
+    """Estimated score and requirement impact of simulated skills/projects."""
+
+    job_id: int
+    before_score: ScoreBreakdown
+    after_score: ScoreBreakdown
+    score_delta: float
+    improved_requirements: list[SimulatedRequirementDelta] = Field(default_factory=list)
+    simulated_skills: list[str] = Field(default_factory=list)
+    explanation: str = ""
+    is_simulated: bool = True

@@ -103,6 +103,18 @@
     </div>
     <p id="modal-meta" class="muted"></p>
     <div id="modal-evidence" class="modal-evidence"></div>
+    <section id="modal-simulator" class="sim-panel">
+      <div class="sim-header">
+        <h4>Career Simulator</h4>
+        <span class="sim-badge">Simulated (not on your real resume)</span>
+      </div>
+      <div class="inline-row">
+        <input id="sim-skills-input" type="text" placeholder="Skills to simulate (e.g. kubernetes, docker)" />
+        <input id="sim-project-input" type="text" placeholder="Optional project (e.g. Deployed FastAPI on K8s)" />
+        <button type="button" id="sim-run-btn" class="btn btn-primary" style="margin-top:0">Simulate</button>
+      </div>
+      <div id="sim-output" class="sim-output"></div>
+    </section>
     <pre id="modal-description" class="modal-description"></pre>
     <p><a id="modal-link" href="#" target="_blank" rel="noopener noreferrer">Open original posting ↗</a></p>
   </dialog>

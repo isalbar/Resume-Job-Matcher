@@ -610,3 +610,13 @@ def save_cached_evidence_map(
         )
     conn.commit()
 
+
+def get_job_embedding(conn: psycopg.Connection, job_id: int) -> list[float] | None:
+    """Return the stored embedding vector for `job_id`, or None if unavailable."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT embedding::text FROM jobs WHERE id = %s;", (job_id,))
+        row = cur.fetchone()
+    if row is None or not row[0]:
+        return None
+    return json.loads(row[0])
+

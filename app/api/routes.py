@@ -13,7 +13,16 @@ from app.llm.gemini import GeminiProvider
 from app.matching.evidence import build_evidence_map
 from app.matching.pipeline import match
 from app.matching.preferences import merge_preferences, parse_preference_update
-from app.models import EvidenceMap, Job, Match, Preferences, ResumeProfile
+from app.matching.simulator import simulate_growth
+from app.models import (
+    EvidenceMap,
+    Job,
+    Match,
+    Preferences,
+    ResumeProfile,
+    SimulationRequest,
+    SimulationResult,
+)
 from app.nlp.embeddings import embed
 from app.repository import (
     get_job_by_id,
@@ -276,5 +285,34 @@ def get_evidence_map(
         profile=profile,
         resume_text=raw_text,
         resume_hash=resume_hash,
+        provider=provider,
+    )
+
+
+@router.post("/api/resumes/{resume_id}/simulate", response_model=SimulationResult)
+def post_simulate(
+    resume_id: int,
+    payload: SimulationRequest,
+    conn: DbConn,
+    provider: ProviderDep,
+) -> SimulationResult:
+    """Simulate adding skills or completing a project without modifying stored resume data."""
+    resume_data = get_resume_data(conn, resume_id)
+    if resume_data is None:
+        raise HTTPException(status_code=404, detail=f"Resume {resume_id} not found.")
+    job = get_job_by_id(conn, payload.job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"Job {payload.job_id} not found.")
+
+    raw_text, resume_hash, profile, embedding, _ = resume_data
+    return simulate_growth(
+        conn,
+        job=job,
+        profile=profile,
+        resume_text=raw_text,
+        resume_hash=resume_hash,
+        request=payload,
+        resume_id=resume_id,
+        resume_embedding=embedding,
         provider=provider,
     )

@@ -1,5 +1,6 @@
 const state = {
   resumeId: null,
+  currentJobId: null,
   skills: [],
 };
 
@@ -160,14 +161,71 @@ function renderEvidenceMap(evidenceMap) {
   });
 }
 
-async function openJobModal(jobId) {
+function renderSimulationResult(sim) {
+  const out = el("sim-output");
+  const beforePct = Math.round(sim.before_score.total * 100);
+  const afterPct = Math.round(sim.after_score.total * 100);
+  const deltaPts = (sim.score_delta * 100).toFixed(1);
+  const sign = sim.score_delta >= 0 ? "+" : "";
+
+  out.innerHTML = "";
+  const summary = document.createElement("p");
+  summary.innerHTML =
+    `<strong>Estimated fit:</strong> ${beforePct}% → ${afterPct}% ` +
+    `(<span class="sim-badge">${sign}${deltaPts} pts · Simulated</span>)`;
+  out.appendChild(summary);
+
+  if (sim.improved_requirements && sim.improved_requirements.length) {
+    const ul = document.createElement("ul");
+    ul.className = "reasons-list";
+    sim.improved_requirements.forEach((d) => {
+      const li = document.createElement("li");
+      li.textContent = `${d.requirement}: ${d.before_status} → ${d.after_status} (simulated)`;
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  } else {
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = sim.explanation;
+    out.appendChild(note);
+  }
+}
+
+async function runSimulation(jobId, addedSkills, completedProject) {
+  if (!state.resumeId || !jobId) return;
+  const out = el("sim-output");
+  out.innerHTML = '<p class="muted">Simulating impact…</p>';
   try {
+    const res = await fetch(`/api/resumes/${state.resumeId}/simulate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        job_id: jobId,
+        added_skills: addedSkills,
+        completed_project: completedProject || null,
+      }),
+    });
+    if (!res.ok) throw new Error("Simulation failed");
+    renderSimulationResult(await res.json());
+  } catch (err) {
+    out.innerHTML = "";
+    showError(err.message);
+  }
+}
+
+async function openJobModal(jobId, prefillSkills = []) {
+  try {
+    state.currentJobId = jobId;
     const res = await fetch(`/api/jobs/${jobId}`);
     if (!res.ok) throw new Error("Failed to load job details");
     const job = await res.json();
     el("modal-title").textContent = `${job.title} — ${job.company}`;
     el("modal-meta").textContent = `${job.location || "Remote"} · ${job.seniority}`;
     el("modal-description").textContent = job.description || "";
+    el("sim-skills-input").value = prefillSkills.join(", ");
+    el("sim-project-input").value = "";
+    el("sim-output").innerHTML = "";
     const evContainer = el("modal-evidence");
     evContainer.innerHTML = "";
     const link = el("modal-link");
@@ -281,8 +339,8 @@ function renderMatches(matches) {
     const evBtn = document.createElement("button");
     evBtn.type = "button";
     evBtn.className = "btn btn-secondary";
-    evBtn.textContent = "Evidence Map";
-    evBtn.addEventListener("click", () => openJobModal(m.job.id));
+    evBtn.textContent = "Evidence & Simulate";
+    evBtn.addEventListener("click", () => openJobModal(m.job.id, m.missing_skills || []));
     fbRow.appendChild(evBtn);
     [
       ["👍 Good match", "up"],
@@ -385,6 +443,12 @@ el("prefs-form").addEventListener("submit", async (e) => {
 });
 
 el("modal-close").addEventListener("click", () => el("job-modal").close());
+
+el("sim-run-btn").addEventListener("click", () => {
+  const skills = parseCsv(el("sim-skills-input").value);
+  const project = el("sim-project-input").value.trim();
+  runSimulation(state.currentJobId, skills, project);
+});
 
 el("nl-pref-btn").addEventListener("click", async () => {
   if (!state.resumeId) return;
