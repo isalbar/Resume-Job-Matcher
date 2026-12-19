@@ -10,3 +10,6 @@ testpaths = ["tests"]
 markers = [
     "db: integration tests that require a running PostgreSQL + pgvector instance",
 ]
+
+[tool.vercel]
+entrypoint = "app.api.main:app"
