@@ -25,7 +25,7 @@ def get_pool() -> ConnectionPool:
         from psycopg_pool import ConnectionPool
 
         settings = get_settings()
-        _pool = ConnectionPool(conninfo=settings.database_url, open=True)
+        _pool = ConnectionPool(conninfo=settings.database_url, open=True, timeout=5.0)
     return _pool
 
 

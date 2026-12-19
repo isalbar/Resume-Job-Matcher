@@ -51,9 +51,17 @@ router = APIRouter()
 
 
 def get_db() -> Iterator[Any]:
-    """Yield a database connection for request handlers."""
-    with get_conn() as conn:
-        yield conn
+    """Yield a database connection for request handlers, returning 503 if unreachable."""
+    try:
+        with get_conn() as conn:
+            yield conn
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Database unavailable. Configure DATABASE_URL to a PostgreSQL + pgvector instance."
+            ),
+        ) from exc
 
 
 def get_llm_provider() -> LLMProvider | None:
@@ -111,12 +119,12 @@ class NaturalPreferenceRequest(BaseModel):
 
 
 @router.get("/health")
-def health_check(conn: DbConn) -> dict[str, Any]:
+def health_check() -> dict[str, Any]:
     """Return database connectivity, embedding model, and LLM key status."""
     settings = get_settings()
     db_ok = False
     try:
-        with conn.cursor() as cur:
+        with get_conn() as conn, conn.cursor() as cur:
             cur.execute("SELECT 1;")
             db_ok = cur.fetchone() == (1,)
     except Exception:

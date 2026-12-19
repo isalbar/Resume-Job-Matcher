@@ -6,9 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY requirements.txt requirements-ml.txt ./
 RUN pip install --no-cache-dir --default-timeout=120 --index-url https://download.pytorch.org/whl/cpu torch \
-    && pip install --no-cache-dir --default-timeout=120 -r requirements.txt
+    && pip install --no-cache-dir --default-timeout=120 -r requirements.txt -r requirements-ml.txt
 
 # Pre-download the embedding model so container startup is fast and offline-ready.
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"

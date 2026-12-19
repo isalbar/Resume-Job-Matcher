@@ -1,5 +1,7 @@
 """FastAPI endpoint tests using TestClient, in-memory repository fakes, and MockProvider."""
 
+from contextlib import contextmanager
+
 import numpy as np
 from fastapi.testclient import TestClient
 
@@ -123,6 +125,11 @@ def test_api_end_to_end_with_mock_provider(monkeypatch) -> None:
     def fake_get_job(conn, job_id: int) -> Job | None:
         return sample_job if job_id == 10 else None
 
+    @contextmanager
+    def fake_get_conn():
+        yield _FakeConn()
+
+    monkeypatch.setattr("app.api.routes.get_conn", fake_get_conn)
     monkeypatch.setattr("app.api.routes.embed", lambda texts: np.zeros((len(texts), 384)))
     monkeypatch.setattr("app.api.routes.save_resume", fake_save_resume)
     monkeypatch.setattr("app.api.routes.get_resume_data", fake_get_resume_data)
