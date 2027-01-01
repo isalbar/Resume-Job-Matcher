@@ -128,3 +128,7 @@ Measured on 2026-12-19 across 5 synthetic personas and 60 synthetic seed posting
 
 - **Live jobs:** Sourced from the [Remotive public API](https://remotive.com) (`source='remotive'`, credited in the UI footer).
 - **Synthetic data:** `data/seed_jobs.json` (~60 postings) and `eval/personas/*.txt` (5 personas) are **synthetic** and explicitly labelled as such.
+## Proofline Integration Test
+
+This update tests automated code reviews using Proofline.
+The project uses machine learning to match resumes with job descriptions.
