@@ -154,7 +154,7 @@ async def upload_resume(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    if not raw_text.strip():
+    if not raw_text:
         raise HTTPException(status_code=400, detail="Uploaded resume contains no readable text.")
 
     profile = build_profile(raw_text, provider=provider)
